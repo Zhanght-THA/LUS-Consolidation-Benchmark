@@ -63,6 +63,12 @@ provided after paper acceptance.
 
 ## Training
 
+For FPN-ResNet34 and DeepLabV3+-ResNet34, see the
+[recovered historical training entries](experiments/legacy_resnet/README.md).
+Both are CNNs. Their original joint three-class training and separate 224
+fine-tuning protocol are documented apart from the benchmark's zero-shot
+evaluation routes; recovered source is not proof of an individual run's settings.
+
 List model identifiers and available training entry points:
 
 ```bash

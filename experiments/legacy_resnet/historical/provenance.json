@@ -1,0 +1,62 @@
+[
+  {
+    "file": "ablation.py",
+    "sha256": "803e4ea998a11bc83db023c57b054605d25d5eb9bddd05dff60e391d9ff92f59",
+    "original_resource": "file://$HOME/ML/ablation.py",
+    "vscode_history_snapshot": "-32b5df14/ChyH.py",
+    "vscode_entry": {
+      "id": "ChyH.py",
+      "timestamp": 1779422632905
+    },
+    "recovered_on": "2026-12-05",
+    "evidence_limit": "Recovered source; not a training-run log or proof of checkpoint identity."
+  },
+  {
+    "file": "ablation_earlier.py",
+    "sha256": "10e16bbc778d3f1c4a07b7d4c3dd7503444ed37548f7802cfab823c4182f432a",
+    "original_resource": "file://$HOME/ML/ablation.py",
+    "vscode_history_snapshot": "-32b5df14/Dydo.py",
+    "vscode_entry": {
+      "id": "Dydo.py",
+      "timestamp": 1779411151937
+    },
+    "recovered_on": "2026-12-05",
+    "evidence_limit": "Recovered source; not a training-run log or proof of checkpoint identity."
+  },
+  {
+    "file": "train_legacy_resnet_transfer_224.py",
+    "sha256": "2fa1b85514d52ebdb9bd0f5159c34b842af14101a1ee88f083c5abfbe2b5ad11",
+    "original_resource": "file://$HOME/ML/train_legacy_resnet_transfer_224.py",
+    "vscode_history_snapshot": "-3aeae80d/i0tX.py",
+    "vscode_entry": {
+      "id": "i0tX.py",
+      "timestamp": 1785917677601
+    },
+    "recovered_on": "2026-12-05",
+    "evidence_limit": "Recovered source; not a training-run log or proof of checkpoint identity."
+  },
+  {
+    "file": "ablation_old.py",
+    "sha256": "0f9260475c4a7c95731ffcfece90cf0cc87ddf07fb2e10a2d38c941c9748b033",
+    "original_resource": "file://$HOME/ML/ablation_old.py",
+    "vscode_history_snapshot": "60b4804/QtNI.py",
+    "vscode_entry": {
+      "id": "QtNI.py",
+      "timestamp": 1779627856155
+    },
+    "recovered_on": "2026-12-05",
+    "evidence_limit": "Recovered source; not a training-run log or proof of checkpoint identity."
+  },
+  {
+    "file": "ablation_main.py",
+    "sha256": "e90eba56b2b1fc4d34e392f89c7c1a567611e308b31118ae384d97620edd4e9d",
+    "original_resource": "file://$HOME/ML/ablation_main.py",
+    "vscode_history_snapshot": "3f2e880a/n1uI.py",
+    "vscode_entry": {
+      "id": "n1uI.py",
+      "timestamp": 1779627852717
+    },
+    "recovered_on": "2026-12-05",
+    "evidence_limit": "Recovered source; not a training-run log or proof of checkpoint identity."
+  }
+]

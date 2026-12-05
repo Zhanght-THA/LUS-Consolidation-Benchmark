@@ -1,0 +1,2 @@
+# Preserve the recovered bytes (including original line endings) for SHA-256.
+*.py -text

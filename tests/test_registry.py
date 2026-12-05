@@ -26,6 +26,7 @@ class RegistryTests(unittest.TestCase):
         for model in ("fpn_resnet34", "deeplabv3plus_resnet34"):
             for size in (512, 224):
                 route = find_route(model, size)
+                self.assertEqual(route.family, "CNN")
                 self.assertEqual(route.status, "evaluation_only")
                 self.assertIsNone(route.script)
 
