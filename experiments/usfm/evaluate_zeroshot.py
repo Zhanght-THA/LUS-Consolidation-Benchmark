@@ -243,14 +243,18 @@ def load_checkpoint_strict(
     return name, num_classes, output_key
 
 
-def locate_mask(mask_dir: Path, image_path: Path) -> Path:
-    candidates: List[Path] = []
-    for stem in (image_path.stem, image_path.stem + "_mask"):
-        candidates.extend(
-            p for p in mask_dir.glob(stem + ".*")
-            if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
-        )
-    unique = sorted(set(candidates))
+def index_masks(mask_dir: Path) -> Dict[str, List[Path]]:
+    index: Dict[str, List[Path]] = {}
+    for path in mask_dir.iterdir():
+        if path.is_file() and path.suffix.lower() in IMAGE_EXTENSIONS:
+            index.setdefault(path.stem, []).append(path)
+    return index
+
+
+def locate_mask(mask_dir: Path, image_path: Path, index=None) -> Path:
+    if index is None:
+        index = index_masks(mask_dir)
+    unique = sorted(index.get(image_path.stem, []) + index.get(image_path.stem + "_mask", []))
     if len(unique) != 1:
         raise FileNotFoundError(
             f"Expected exactly one mask for {image_path.name} in {mask_dir}; found {unique}"
@@ -298,7 +302,8 @@ class BenchmarkDataset(Dataset):
         )
         if not images:
             raise RuntimeError(f"No images found in {self.image_dir}")
-        self.pairs = [(image, locate_mask(self.mask_dir, image)) for image in images]
+        mask_index = index_masks(self.mask_dir)
+        self.pairs = [(image, locate_mask(self.mask_dir, image, mask_index)) for image in images]
 
     def __len__(self) -> int:
         return len(self.pairs)
