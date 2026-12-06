@@ -48,7 +48,7 @@ def extra_training_args(args, route, folder):
     elif route.route == 'yolo_family':
         extras = ['--weights', str(pth / 'Yolo' / str(size) / name / 'best_dice.pt'),
                   '--batch-size', '2', '--effective-batch-size', '2', '--eval-batch-size', '2',
-                  '--workers', '0', '--no-amp', '--labels', '1', '255', '--cache-root', str(folder / 'cache')]
+                  '--workers', '0', '--no-amp', '--labels', '1', '--cache-root', str(folder / 'cache')]
     elif route.route == 's2denet':
         extras = ['--repo-root', str(source(args, 's2denet')), '--micro-batch', '2']
     elif route.route == 'usfm224':
@@ -66,14 +66,14 @@ def extra_training_args(args, route, folder):
         if size == 224:
             extras += ['--skip-rich-eval']
         else:
-            extras += ['--foreground-values', '1,255', '--min-mask-pixels', '1']
+            extras += ['--foreground-values', '1', '--min-mask-pixels', '0']
     elif route.route == 'sam3':
         if not args.sam3_initial_checkpoint or not args.sam3_initial_checkpoint.is_file():
             raise FileNotFoundError('SAM3 native interactive training requires --sam3-initial-checkpoint pointing to standard sam3.pt')
         extras = ['--checkpoint', str(args.sam3_initial_checkpoint),
                   '--sam3-source-dir', str(source(args, 'sam3')), '--epochs', '1',
                   '--warmup-epochs', '0', '--patience', '1', '--num-workers', '0',
-                  '--grad-accum', '1', '--min-mask-pixels', '1', '--foreground-values', '1,255']
+                  '--grad-accum', '1', '--min-mask-pixels', '0', '--foreground-values', '1']
     return extras, probe
 
 

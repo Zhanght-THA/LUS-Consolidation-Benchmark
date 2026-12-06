@@ -60,7 +60,7 @@ python tools/evaluate.py --model segformer_b2 --size 512 -- \
   --base-model ./configs/segformer-b2 --local-files-only \
   --data-root /path/to/Size_512 \
   --output-dir ./outputs/evaluation/segformer_512 \
-  --splits test --labels 1 255
+  --splits test --labels 1
 ```
 
 For the native YOLO26s semantic evaluator:
@@ -70,7 +70,7 @@ python evaluation/native/evaluate_yolo26s_sem.py \
   --checkpoint /path/to/best.pt --size 224 \
   --data-root /path/to/Size_224 \
   --output-dir ./outputs/evaluation/yolo26s_224 \
-  --splits test --labels 1 255
+  --splits test --labels 1
 ```
 
 Backend options differ. Request their help through the selector, for example

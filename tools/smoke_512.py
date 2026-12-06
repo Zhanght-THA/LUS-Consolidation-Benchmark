@@ -121,7 +121,7 @@ def worker(args):
         mean = config.get('image_mean', [0.10063751267950466] * 3)
         std = config.get('image_std', [0.14586819260714984] * 3)
         pairs = mod.list_pairs(args.subset, 'test')
-        dataset = mod.EvalDataset(pairs, mean, std, [1, 255], args.size)
+        dataset = mod.EvalDataset(pairs, mean, std, [1], args.size)
         amp_name = 'fp16'
         def custom_prob(x):
             with mod.autocast_context(device, amp_name):
@@ -160,7 +160,7 @@ def worker(args):
             case = next(c for c in cases if c['image_id'] == Path(name).stem)
             gt_file = args.subset / 'test/masks' / Path(case['mask']).name
             gt_raw = np.asarray(Image.open(gt_file))
-            if gt_raw.ndim != 2 or not set(np.unique(gt_raw)).issubset({0, 1, 255}):
+            if gt_raw.ndim != 2 or not set(np.unique(gt_raw)).issubset({0, 1}):
                 raise ValueError('Reference is not an explicitly binary mask')
             gt = gt_raw > 0
             denominator = int(gt.sum()) + int(pred.sum())

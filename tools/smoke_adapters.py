@@ -155,7 +155,7 @@ def prepare(args, dest):
             model = native.SAMUSFixedFullBox(base, input_size)
             model.samus.load_state_dict(payload['model'], strict=True)
         del payload
-        dataset = native.ConsolidationDataset(args.subset / 'test', (1, 255), 0, input_size, False)
+        dataset = native.ConsolidationDataset(args.subset / 'test', (1,), 0, input_size, False)
         amp_name = saved.get('amp_dtype', 'auto')
         amp_name = native.choose_amp_config(amp_name).name
         def decode(x):
@@ -268,7 +268,7 @@ def run(args, cases):
             # This reference is never passed into model/predictor or prompt builder.
             gt_path = args.subset / 'test/masks' / Path(expected[identifier]['mask']).name
             gt = np.asarray(Image.open(gt_path))
-            if gt.shape != (size, size) or not set(np.unique(gt)).issubset({0, 1, 255}):
+            if gt.shape != (size, size) or not set(np.unique(gt)).issubset({0, 1}):
                 raise ValueError(f'Invalid binary reference: {gt_path}')
             gt = gt > 0
             denominator = int(gt.sum()) + int(pred.sum())

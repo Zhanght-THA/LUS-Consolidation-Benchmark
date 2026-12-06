@@ -8,7 +8,7 @@ TRAIN_SCRIPT="${TRAIN_SCRIPT:-${SCRIPT_DIR}/train.py}"
 REPO_ROOT="${REPO_ROOT:-${PROJECT_ROOT}/third_party/S2DENet}"
 OUTPUT_ROOT="${OUTPUT_ROOT:-${PROJECT_ROOT}/Evaluation/S2DENet}"
 DATA_512="${DATA_512:-../Myidea/Consolidation_Multiscale_Patches/Size_512}"
-DATA_224="${DATA_224:-../Myidea/Consolidation_Multiscale_Patches/Size_224_filtered}"
+DATA_224="${DATA_224:-../Myidea/Consolidation_Multiscale_Patches/Size_224}"
 LOG_ROOT="${LOG_ROOT:-${PROJECT_ROOT}/logs/s2denet}"
 
 mkdir -p "${LOG_ROOT}"

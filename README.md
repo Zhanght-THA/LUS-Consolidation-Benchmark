@@ -39,7 +39,7 @@ partitions differ across tracks.
 | 512 | 16,131 | 2,111 | 1,539 | 19,781 |
 | 224 | 26,017 | 2,796 | 3,557 | 32,370 |
 
-Each track contains 93 training, 12 validation and 11 test patients. Two
+Each track contains 91 training, 12 validation and 11 test patients. Two
 physicians annotate independently. If their Dice exceeds 0.93, the union of
 their masks is used; otherwise a third physician supplies the reference mask.
 
@@ -55,10 +55,7 @@ Size_512/                 # or Size_224/
   test/masks/
 ```
 
-Use binary masks and specify the foreground labels required by the selected
-evaluator. The examples below accept foreground values 1 and 255. Supply the
-dataset root explicitly; a folder named `Size_224_filtered` is also accepted
-and does not require an additional filtering step. Dataset access will be
+Ground-truth PNG masks use 0 for background and 1 for consolidation. Validate both tracks before training or evaluation with `python data/validate_release.py /path/to/Audit_data`. Dataset access will be
 provided after paper acceptance.
 
 ## Training
@@ -130,7 +127,7 @@ python tools/evaluate.py --model segformer_b2 --size 512 -- \
   --base-model ./configs/segformer-b2 --local-files-only \
   --data-root /path/to/Size_512 \
   --output-dir ./outputs/evaluation/segformer_512 \
-  --splits test --labels 1 255
+  --splits test --labels 1
 ```
 
 Metrics include Dice, IoU, precision, recall, HD, HD95 and connected-component

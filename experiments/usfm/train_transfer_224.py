@@ -62,7 +62,7 @@ ev = import_evaluation_module()
 
 DEFAULT_CHECKPOINT = Path("./pretrained/usfm/best_usfm_decoder.pth")
 DEFAULT_DATA_ROOT = Path(
-    "./data/Size_224_filtered"
+    "./data/Size_224"
 )
 DEFAULT_OUTPUT_ROOT = Path("./outputs/usfm_transfer_224")
 EXPECTED_COUNTS = {"train": 26017, "val": 2796, "test": 3557}
@@ -529,7 +529,7 @@ def check_counts(datasets: Mapping[str, Any], skip: bool) -> None:
         print(f"[Size_224][{split}] paired={actual}, expected={expected}")
         if actual != expected and not skip:
             raise RuntimeError(
-                f"Expected {expected} samples for Size_224_filtered/{split}, got {actual}. "
+                f"Expected {expected} samples for Size_224/{split}, got {actual}. "
                 "Use the correct patient-wise benchmark split or pass --skip-count-check intentionally."
             )
 
@@ -659,7 +659,7 @@ def main() -> None:
 
     settings = {
         "model": "USFM HVITBackbone4Seg + UPerHead",
-        "task": "binary consolidation segmentation, Size_224_filtered",
+        "task": "binary consolidation segmentation, Size_224",
         "source_checkpoint": str(checkpoint_path),
         "data_root": str(data_root),
         "output_root": str(output_root),

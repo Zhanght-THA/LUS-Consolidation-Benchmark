@@ -34,7 +34,7 @@ WEIGHT_FAMILY = "RWKV"
 DEFAULT_WEIGHTS_ROOT = Path("../Pth")
 DEFAULT_OUTPUT_ROOT = Path("../Evaluation/RWKV")
 DEFAULT_DATA_ROOTS = {
-    224: Path("./datasets/Size_224_filtered"),
+    224: Path("./datasets/Size_224"),
     512: Path("./datasets/Size_512"),
 }
 DEFAULT_MAX_BATCH = {224: 128, 512: 16}

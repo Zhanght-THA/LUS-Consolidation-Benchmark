@@ -54,7 +54,7 @@ except ImportError as exc:
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"}
 DEFAULT_DATA_ROOTS = {
     512: Path("./data/Size_512"),
-    224: Path("./data/Size_224_filtered"),
+    224: Path("./data/Size_224"),
 }
 DEFAULT_WEIGHTS_ROOT = Path("./pretrained/legacy_resnet")
 DEFAULT_OUTPUT_ROOT = Path("./outputs/evaluation/legacy_resnet")

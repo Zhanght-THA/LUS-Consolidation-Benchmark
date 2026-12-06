@@ -31,7 +31,7 @@ Train shuffles without replacement; validation/test do not shuffle.
 python tools/train.py --model fpn_resnet34 --size 512 \
   --data-root /path/to/Audit_data/Size_512 --output-dir ./outputs/new_binary
 python tools/train.py --model deeplabv3plus_resnet34 --size 224 \
-  --data-root /path/to/Audit_data/Size_224_filtered --output-dir ./outputs/new_binary
+  --data-root /path/to/Audit_data/Size_224 --output-dir ./outputs/new_binary
 ```
 
 Either model supports either size. Use `--dry-run` to inspect commands or

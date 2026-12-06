@@ -14,9 +14,7 @@ Expected current benchmark layout:
     <root>/test/images/*
     <root>/test/masks/*
 
-Prepared benchmark masks are binary: 0=background, 1=consolidation.  Masks
-encoded as 0/255 are also accepted.  Raw three-class masks are deliberately not
-accepted by default.
+Prepared benchmark masks are binary: 0=background, 1=consolidation.  Other encodings require an explicit override.
 """
 
 from __future__ import annotations
@@ -57,7 +55,7 @@ except ImportError as exc:
 IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff"}
 DEFAULT_DATA_ROOTS = {
     512: Path("./data/Size_512"),
-    224: Path("./data/Size_224_filtered"),
+    224: Path("./data/Size_224"),
 }
 DEFAULT_CHECKPOINT = Path("./pretrained/usfm/best_usfm_decoder.pth")
 DEFAULT_OUTPUT_ROOT = Path("./outputs/evaluation/usfm_zeroshot")
@@ -98,7 +96,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--allow-nonbinary-mask-values",
         action="store_true",
-        help="Explicit override only; by default masks must contain 0/1 or 0/255.",
+        help="Explicit override only; by default masks must contain 0/1.",
     )
     return parser.parse_args()
 
@@ -277,11 +275,9 @@ def read_binary_mask(path: Path, allow_nonbinary: bool) -> np.ndarray:
     values = set(int(v) for v in unique.tolist())
     if values.issubset({0, 1}):
         return (mask == 1).astype(np.uint8)
-    if values.issubset({0, 255}):
-        return (mask == 255).astype(np.uint8)
     if not allow_nonbinary:
         raise ValueError(
-            f"Mask {path} contains values {sorted(values)[:20]}, not binary 0/1 or 0/255. "
+            f"Mask {path} contains values {sorted(values)[:20]}, expected binary 0/1. "
             "Do not evaluate raw 0/1/2 masks as prepared benchmark masks."
         )
     return (mask > 0).astype(np.uint8)
@@ -734,7 +730,7 @@ def main() -> None:
             "native_metric_size": [size, size],
             "resize_protocol": "image -> 224 bilinear; logits -> native size bilinear; then decode",
             "normalization": "ImageNet, identical to Albumentations A.Normalize() defaults",
-            "mask_protocol": "prepared binary consolidation mask: 0/1 (0/255 also accepted)",
+            "mask_protocol": "prepared binary consolidation mask: 0/1",
             "aggregation": "per-image macro mean/std over GT-nonempty cases",
             "hd_empty_prediction": "track side length; included in HD/HD95 mean and population std",
             "connected_components": "8-connectivity; delta = GT CC - prediction CC",

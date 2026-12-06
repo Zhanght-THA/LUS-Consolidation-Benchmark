@@ -17,7 +17,7 @@ This script deliberately reuses the reviewed Size_512 RWKV implementation for:
 
 What changes for Size_224:
   1) IMAGE_SIZE = 224.
-  2) Data root points to Size_224_filtered.
+  2) Data root points to Size_224.
   3) No min-foreground-pixel >=100 filter. Every retained patch must simply
      contain foreground, because the dataset builder has already performed the
      empty-patch and edge-touching filtering.
@@ -125,7 +125,7 @@ def parse_args() -> argparse.Namespace:
     script_dir = Path(__file__).resolve().parent
     default_data = (
         script_dir
-        / "./datasets/Size_224_filtered"
+        / "./datasets/Size_224"
     ).resolve()
 
     parser = argparse.ArgumentParser(
@@ -359,7 +359,7 @@ def load_base512_module(
 
 class Filtered224Dataset(Dataset):
     """
-    Every file in Size_224_filtered is a retained positive patch.
+    Every file in Size_224 is a retained positive patch.
 
     This class retains every selected pair, including unexpected empty masks.
     """

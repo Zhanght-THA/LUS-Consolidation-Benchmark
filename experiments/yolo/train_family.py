@@ -102,7 +102,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--allow-download", action="store_true",
                         help="Allow Ultralytics to download the official checkpoint if local weights are absent")
     parser.add_argument("--data-root", type=Path, default=None,
-                        help="Defaults to Size_512 or Size_224_filtered under --data-base-root")
+                        help="Defaults to Size_512 or Size_224 under --data-base-root")
     parser.add_argument("--data-base-root", type=Path,
                         default=Path("./datasets"))
     parser.add_argument("--cache-root", type=Path, default=Path("./_yolo_family_cache"))
@@ -845,7 +845,7 @@ def main() -> None:
 
     task_kind = SUPPORTED_MODELS[args.model]
     data_root = args.data_root or (
-        args.data_base_root / ("Size_224_filtered" if args.size == 224 else "Size_512")
+        args.data_base_root / ("Size_224" if args.size == 224 else "Size_512")
     )
     data_root = data_root.expanduser().resolve()
     micro_batch = args.batch_size or MICRO_BATCH[(args.model, args.size)]

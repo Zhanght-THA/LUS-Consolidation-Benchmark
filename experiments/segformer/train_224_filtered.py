@@ -6,7 +6,7 @@ Protocol identity: epochs=600, patience=15, warmup=10, seed=42,
 effective batch=16, learning rate=1e-4, fixed inference threshold=0.5,
 and checkpoint selection by native-224 validation Mean Dice.
 """
-# Train SegFormer-B2 natively on Size_224_filtered. This file does not balance
+# Train SegFormer-B2 natively on Size_224. This file does not balance
 # patches, never stitches patches to 512, and never searches validation thresholds.
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from typing import Dict, List, Sequence, Tuple
 GPU_ID = 0
 os.environ["CUDA_VISIBLE_DEVICES"] = str(GPU_ID)
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
-DATA_ROOT = Path("./datasets/Size_224_filtered")
+DATA_ROOT = Path("./datasets/Size_224")
 OUTPUT_ROOT = Path("./sota_segformer_224_filtered_runs")
 MODEL_NAME_OR_PATH = "./pretrained/segformer-b2-ade-512"
 HF_LOCAL_FILES_ONLY = True

@@ -40,7 +40,7 @@ MODEL_NAMES = (
 DEFAULT_WEIGHTS_ROOT = Path("../Pth")
 DEFAULT_OUTPUT_ROOT = Path("../Evaluation/mednext_pvtb2_rolling_224")
 DEFAULT_DATA_ROOT = Path(
-    "./datasets/Size_224_filtered"
+    "./datasets/Size_224"
 )
 DEFAULT_MAX_BATCH = 256
 
@@ -145,7 +145,7 @@ def parse_args() -> argparse.Namespace:
         "--data-root",
         type=Path,
         default=DEFAULT_DATA_ROOT,
-        help="Size_224_filtered root containing train/val/test.",
+        help="Size_224 root containing train/val/test.",
     )
     parser.add_argument(
         "--models",

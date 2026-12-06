@@ -23,8 +23,8 @@ from typing import Dict, List, Sequence, Tuple
 GPU_ID = 0
 os.environ["CUDA_VISIBLE_DEVICES"] = str(GPU_ID)
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
-DATA_ROOT = Path("./datasets/Size_224_filtered")
-CACHE_ROOT = Path("./_yolo26_semantic_cache/Size_224_filtered")
+DATA_ROOT = Path("./datasets/Size_224")
+CACHE_ROOT = Path("./_yolo26_semantic_cache/Size_224")
 OUTPUT_ROOT = Path("./sota_yolo26_224_filtered_runs")
 MODEL_WEIGHTS = Path("./yolo26s-sem.pt")
 IMAGE_SIZE = 224

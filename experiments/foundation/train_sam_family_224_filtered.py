@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Run the existing Size_512 SAM2 / MedSAM / SAMUS benchmark implementation on
-Size_224_filtered.
+Size_224.
 
 The existing training scripts already resize predictions back to the native
 mask shape before evaluation. Therefore, when the input dataset contains
@@ -75,7 +75,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=(
             script_dir
-            / "./datasets/Size_224_filtered"
+            / "./datasets/Size_224"
         ),
     )
     parser.add_argument("--base-script", type=Path, default=None)

@@ -5,7 +5,7 @@ Unified Size_224 patch-level consolidation benchmark for APRIL-MedSeg.
 FINAL Size_224 protocol
 -----------------------
 Dataset:
-  ./datasets/Size_224_filtered
+  ./datasets/Size_224
   train/images, train/masks
   val/images,   val/masks
   test/images,  test/masks
@@ -280,7 +280,7 @@ MODEL_SPECS: Dict[str, Dict[str, Any]] = {
 def parse_args() -> argparse.Namespace:
     script_dir = Path(__file__).resolve().parent
     default_data_root = (
-        script_dir / "./datasets/Size_224_filtered"
+        script_dir / "./datasets/Size_224"
     ).resolve()
 
     parser = argparse.ArgumentParser(
@@ -505,7 +505,7 @@ def audit_patient_split(data_root: Path) -> Dict[str, Any]:
 
 class Consolidation224Dataset(Dataset):
     """
-    The final Size_224_filtered dataset contains only retained class3 patches.
+    The final Size_224 dataset contains only retained class3 patches.
     Selected masks are all retained; empty GT is reported, with no area filtering.
     """
 

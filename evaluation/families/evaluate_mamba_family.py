@@ -42,7 +42,7 @@ WEIGHT_FAMILY = "Mamba"
 DEFAULT_WEIGHTS_ROOT = Path("../Pth")
 DEFAULT_OUTPUT_ROOT = Path("../Evaluation/Mamba")
 DEFAULT_DATA_ROOTS = {
-    224: Path("./datasets/Size_224_filtered"),
+    224: Path("./datasets/Size_224"),
     512: Path("./datasets/Size_512"),
 }
 DEFAULT_MAX_BATCH = {224: 256, 512: 64}

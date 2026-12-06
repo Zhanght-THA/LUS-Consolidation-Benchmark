@@ -32,16 +32,16 @@ def main() -> None:
     parser.add_argument(
         "data_root",
         type=Path,
-        help="Dataset root containing Size_512 and Size_224_filtered.",
+        help="Dataset root containing Size_512 and Size_224.",
         default=Path("./datasets"),
     )
     parser.add_argument(
         "--sizes",
         nargs="+",
-        default=["Size_512", "Size_224_filtered"],
+        default=["Size_512", "Size_224"],
         help=(
-            "Size directory names (default: Size_512 Size_224_filtered). "
-            "For the filtered dataset, use: --sizes Size_512 Size_224_filtered"
+            "Size directory names (default: Size_512 Size_224). "
+            "For the filtered dataset, use: --sizes Size_512 Size_224"
         ),
     )
     parser.add_argument(

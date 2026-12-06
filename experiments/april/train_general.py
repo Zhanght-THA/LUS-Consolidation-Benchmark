@@ -58,7 +58,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 # 每个目录必须包含 train/val/test，并且每个 split 下有 images/ 和 masks/。
 DATA_ROOTS = {
     512: Path("./data/Size_512"),
-    224: Path("./data/Size_224_filtered"),
+    224: Path("./data/Size_224"),
 }
 RUN_SIZES = [512, 224]
 

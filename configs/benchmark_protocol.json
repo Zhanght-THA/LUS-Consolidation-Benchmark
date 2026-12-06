@@ -2,7 +2,7 @@
   "protocol_version": "formal-v2",
   "datasets": {
     "512": "Size_512",
-    "224": "Size_224_filtered"
+    "224": "Size_224"
   },
   "training": {
     "max_epochs": 600,
@@ -53,7 +53,7 @@
   },
   "notes": [
     "Current manuscript counts and track-specific patient partitions are authoritative.",
-    "Size_224_filtered is a historical directory name, not a further filtering instruction.",
+    "Size_224 contains the finalized selected patches.",
     "Ultrasound-pretrained initialization when available, otherwise random initialization.",
     "Historical dataset construction utilities must not be rerun on the finalized inventories."
   ]
