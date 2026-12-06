@@ -63,11 +63,21 @@ provided after paper acceptance.
 
 ## Training
 
-For FPN-ResNet34 and DeepLabV3+-ResNet34, see the
-[recovered historical training entries](experiments/legacy_resnet/README.md).
-Both are CNNs. Their original joint three-class training and separate 224
-fine-tuning protocol are documented apart from the benchmark's zero-shot
-evaluation routes; recovered source is not proof of an individual run's settings.
+### After review
+
+All released default training routes use the fixed selected dataset: natural
+full traversal, training-only shuffle, no class-balanced replacement sampling,
+no secondary mask-area/empty-mask/edge-touching selection and no dropped tail.
+The 224 track uses the already selected positive-patch dataset. Corrupt or
+unpaired files still raise errors. See [dataset membership](docs/DATA_MEMBERSHIP.md).
+Historical source archives and published results retain their original provenance;
+this release does not claim that historical runs used the revised policy.
+
+FPN-ResNet34 and DeepLabV3+-ResNet34 now have a
+[random-initialized binary CNN training route](experiments/legacy_resnet/BINARY_PROTOCOL.md)
+using the U-Net training protocol. New runs are distinct from the
+[recovered historical three-class training](experiments/legacy_resnet/README.md)
+and its existing results. No new formal results are claimed.
 
 List model identifiers and available training entry points:
 

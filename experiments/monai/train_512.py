@@ -509,10 +509,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--min-foreground-pixels",
         type=int,
-        default=100,
+        choices=(0,),
+        default=0,
         help=(
-            "Minimum GT foreground pixels retained in every split. This is "
-            "the finalized Size_512 dataset rule."
+            "Fixed dataset membership: only zero is accepted."
         ),
     )
     parser.add_argument("--max-train-samples", type=int, default=None)

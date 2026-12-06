@@ -160,9 +160,9 @@ ROUTES = [
            "experiments/usfm/train_transfer_224.py", "experiments/usfm/evaluate_zeroshot.py",
            note="Transfer experiment; not trained from scratch."),
     *[
-        _route(model, display, "CNN", size, None, None,
-               "evaluation/legacy_resnet.py", status="evaluation_only",
-               note="Benchmark route evaluates historical joint checkpoints. Recovered original training and separate 224 fine-tuning entries: experiments/legacy_resnet/README.md; not reclassified as benchmark training runs.")
+        _route(model, display, "CNN", size, "resnet_binary",
+               "experiments/legacy_resnet/train_binary_scratch.py", None,
+               note="New random-initialized binary CNN protocol; trains and tests validation-best. Historical three-class weights require evaluation/legacy_resnet.py separately; not compatible with new checkpoints.")
         for model, display in (
             ("fpn_resnet34", "FPN-ResNet34"),
             ("deeplabv3plus_resnet34", "DeepLabV3+-ResNet34"),

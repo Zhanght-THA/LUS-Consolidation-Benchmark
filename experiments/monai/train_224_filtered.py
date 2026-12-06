@@ -506,7 +506,7 @@ def audit_patient_split(data_root: Path) -> Dict[str, Any]:
 class Consolidation224Dataset(Dataset):
     """
     The final Size_224_filtered dataset contains only retained class3 patches.
-    Every mask must contain foreground; there is no secondary area filtering.
+    Selected masks are all retained; empty GT is reported, with no area filtering.
     """
 
     def __init__(
@@ -582,12 +582,10 @@ class Consolidation224Dataset(Dataset):
             raise RuntimeError(
                 "Non-224 files found; examples: " + ", ".join(bad_size[:10])
             )
+        self.empty_gt_count = len(empty_masks)
         if empty_masks:
-            raise RuntimeError(
-                "Size_224_filtered must contain only foreground-positive "
-                "class3 patches, but empty masks were found; examples: "
-                + ", ".join(empty_masks[:10])
-            )
+            print(f"[DATA AUDIT] {len(empty_masks)} empty GT masks retained; "
+                  "selected dataset is not filtered during training.")
 
     def __len__(self) -> int:
         return len(self.samples)

@@ -3,7 +3,7 @@
 """Fine-tune legacy ResNet34 FPN/DeepLabV3+ checkpoints on Size_224_filtered.
 
 Place this file beside ``evaluate_legacy_resnet_transfer.py`` in
-``/home/niexiaoer/ML``.  The evaluation module is reused deliberately so model
+``./historical_workstation/ML``.  The evaluation module is reused deliberately so model
 construction, legacy checkpoint decoding, test metrics, and visualizations are
 identical to the preceding zero-shot experiment.
 
@@ -65,10 +65,10 @@ def load_evaluator_module():
 base, EVALUATOR_PATH = load_evaluator_module()
 
 DEFAULT_DATA_ROOT = Path(
-    "/home/niexiaoer/Myidea/Consolidation_Multiscale_Patches/Size_224_filtered"
+    "./historical_workstation/Myidea/Consolidation_Multiscale_Patches/Size_224_filtered"
 )
-DEFAULT_WEIGHTS_ROOT = Path("/home/niexiaoer/ML/ablation_weights")
-DEFAULT_OUTPUT_ROOT = Path("/home/niexiaoer/ML/Evaluation/finetune_224")
+DEFAULT_WEIGHTS_ROOT = Path("./historical_workstation/ML/ablation_weights")
+DEFAULT_OUTPUT_ROOT = Path("./historical_workstation/ML/Evaluation/finetune_224")
 EXPECTED_COUNTS = {"train": 27008, "val": 2813, "test": 3660}
 MODEL_SPECS = {
     "fpn_resnet34": ("FPN", "FPN_resnet34_best.pth"),

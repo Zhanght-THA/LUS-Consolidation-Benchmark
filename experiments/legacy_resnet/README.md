@@ -13,17 +13,17 @@ On 2026-12-05, the original workstation's VS Code local history yielded:
 * `historical/train_legacy_resnet_transfer_224.py`: a separate later 224
   consolidation fine-tuning entry, initialized from the joint checkpoints.
 
-Files in `historical/` preserve the recovered UTF-8 bytes. Snapshot identifiers,
+Files in `historical/` preserve the recovered training logic. The 224 snapshot
+has workstation paths redacted; its original and released hashes are both recorded. Snapshot identifiers,
 editor timestamps and SHA-256 hashes are in `historical/provenance.json`.
 Editor timestamps are not training timestamps. These sources establish the
 available training code, **not which exact snapshot produced a particular
 checkpoint**. Original execution logs and checkpoint identity remain unverified.
 No weights, images or patient records are included.
 
-The registry retains the historical benchmark's evaluation-only routes:
-recovering a trainer does not prove that a fine-tuned checkpoint supplied those
-published results. In particular, do not replace the zero-shot results with the
-separate 224 fine-tuning experiment without checkpoint/run evidence.
+The registry now points to the newly requested [binary training protocol](BINARY_PROTOCOL.md).
+Historical evaluation remains available directly through `evaluation/legacy_resnet.py`.
+These recovered sources and historical results are not evidence for the new binary runs.
 
 ## Original joint training (latest recovered ablation.py)
 

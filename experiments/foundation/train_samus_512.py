@@ -127,7 +127,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model-input-size", type=int, default=256)
     parser.add_argument("--threshold", type=float, default=0.5)
     parser.add_argument("--foreground-values", type=parse_int_values, default=(1,))
-    parser.add_argument("--min-mask-pixels", type=int, default=100)
+    parser.add_argument("--min-mask-pixels", type=int, choices=(0,), default=0)
     parser.add_argument("--bce-weight", type=float, default=1.0)
     parser.add_argument("--dice-weight", type=float, default=1.0)
     parser.add_argument("--no-augment", action="store_true")
@@ -263,15 +263,14 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
 
         all_pairs = resolve_pairs(split_root)
         retained: list[tuple[Path, Path]] = []
+        if min_mask_pixels != 0:
+            raise ValueError("Fixed dataset: mask-area filtering is disabled")
         excluded = 0
         for image_path, mask_path in tqdm(
             all_pairs, desc=f"Scanning {split_root.name} masks", leave=False
         ):
             mask = load_binary_mask(mask_path, self.foreground_values)
-            if int(mask.sum().item()) >= min_mask_pixels:
-                retained.append((image_path, mask_path))
-            else:
-                excluded += 1
+            retained.append((image_path, mask_path))
 
         if max_samples > 0:
             retained = retained[:max_samples]

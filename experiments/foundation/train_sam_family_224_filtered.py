@@ -59,7 +59,7 @@ MODEL_DEFAULTS: dict[str, dict[str, Any]] = {
 
 IMAGE_SIZE = 224
 THRESHOLD = 0.5
-MIN_MASK_PIXELS = 1
+MIN_MASK_PIXELS = 0
 
 
 def parse_args() -> argparse.Namespace:
@@ -136,6 +136,8 @@ def audit_size224_dataset(root: Path) -> dict[str, Any]:
     split_patients: dict[str, set[str]] = {}
     split_names: dict[str, set[str]] = {}
     split_counts: dict[str, int] = {}
+    empty_counts = {}
+    edge_counts = {}
 
     for split in ("train", "val", "test"):
         image_dir = root / split / "images"
@@ -179,12 +181,9 @@ def audit_size224_dataset(root: Path) -> dict[str, Any]:
 
         if bad_size:
             raise RuntimeError(f"{split}: non-224 samples: {bad_size[:10]}")
-        if empty:
-            raise RuntimeError(f"{split}: empty masks remain: {empty[:10]}")
-        if edge_touching:
-            raise RuntimeError(
-                f"{split}: foreground touches patch edge: {edge_touching[:10]}"
-            )
+        empty_counts[split] = len(empty)
+        edge_counts[split] = len(edge_touching)
+        print(f"[DATA AUDIT] {split}: retaining all pairs; empty={len(empty)}, edge={len(edge_touching)}")
 
         split_names[split] = image_names
         split_patients[split] = {patient_id(name) for name in image_names}
@@ -212,8 +211,8 @@ def audit_size224_dataset(root: Path) -> dict[str, Any]:
             split: len(split_patients[split]) for split in splits
         },
         "patient_overlap": False,
-        "empty_masks": 0,
-        "edge_touching_masks": 0,
+        "empty_masks": empty_counts,
+        "edge_touching_masks": edge_counts,
     }
 
 

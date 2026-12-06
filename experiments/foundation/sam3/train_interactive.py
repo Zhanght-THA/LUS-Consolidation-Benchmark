@@ -4,7 +4,7 @@
 Benchmark protocol
 ------------------
 * Prepared masks are binary; foreground defaults to value 1.
-* Samples with fewer than ``--min-mask-pixels`` foreground pixels are excluded.
+* The default min-mask-pixels=0 retains the complete selected dataset.
 * Every retained training image is visited exactly once per epoch.
 * Every image receives the same full-image box; the prompt contains no
   ground-truth-derived location information.
@@ -124,7 +124,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--model-input-size", type=int, default=SAM3_NATIVE_SIZE)
     parser.add_argument("--threshold", type=float, default=0.5)
     parser.add_argument("--foreground-values", type=parse_int_values, default=(1,))
-    parser.add_argument("--min-mask-pixels", type=int, default=100)
+    parser.add_argument("--min-mask-pixels", type=int, choices=(0,), default=0)
     parser.add_argument("--bce-weight", type=float, default=1.0)
     parser.add_argument("--dice-weight", type=float, default=1.0)
     parser.add_argument("--iou-weight", type=float, default=0.1)
@@ -350,13 +350,12 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
         self.augment = augment
         self.split = split
         retained: list[PairRecord] = []
+        if min_mask_pixels != 0:
+            raise ValueError("Fixed dataset: mask-area filtering is disabled")
         excluded = 0
         for record in tqdm(records, desc=f"Scanning {split} masks", leave=False):
             mask = load_binary_mask(record.mask_path, self.foreground_values)
-            if int(mask.sum().item()) >= min_mask_pixels:
-                retained.append(record)
-            else:
-                excluded += 1
+            retained.append(record)
         if max_samples > 0:
             retained = retained[:max_samples]
         if not retained:

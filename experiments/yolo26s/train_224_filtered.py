@@ -81,12 +81,8 @@ def scan_filtered_split(split: str) -> List[Tuple[Path, Path]]:
         mask = read_binary_mask(mask_path, MASK_LABEL_VALUES)
         if image.shape != (IMAGE_SIZE, IMAGE_SIZE) or mask.shape != (IMAGE_SIZE, IMAGE_SIZE):
             raise ValueError(f"Expected 224x224 pair: {image_path}, {mask_path}")
-        if not mask.any():
-            raise ValueError(f"Size_224_filtered contains empty mask: {mask_path}")
-        if mask[0].any() or mask[-1].any() or mask[:, 0].any() or mask[:, -1].any():
-            raise ValueError(f"Size_224_filtered foreground touches border: {mask_path}")
         pairs.append((image_path, mask_path))
-    log(f"[{split}] validated {len(pairs)} filtered positive images")
+    log(f"[{split}] validated {len(pairs)} selected images")
     return pairs
 
 
@@ -106,7 +102,7 @@ def cache_signature() -> Dict[str, object]:
         "source": str(DATA_ROOT.resolve()),
         "image_size": IMAGE_SIZE,
         "mask_label_values": list(MASK_LABEL_VALUES),
-        "filtered_positive_nonborder_required": True,
+        "fixed_dataset_membership": True,
         "balance_train_patches": False,
     }
 
@@ -195,8 +191,6 @@ class Native224MeanDiceValidator(SemanticSegmentationValidator):
         target_fg = targets == FOREGROUND_CLASS
         pred_pixels = pred_fg.flatten(1).sum(1).to(torch.float64)
         target_pixels = target_fg.flatten(1).sum(1).to(torch.float64)
-        if torch.any(target_pixels == 0):
-            raise RuntimeError("Size_224_filtered validation unexpectedly contains an empty foreground mask")
         intersections = (pred_fg & target_fg).flatten(1).sum(1).to(torch.float64)
         dice = (2.0 * intersections) / (pred_pixels + target_pixels).clamp_min(1.0)
         self.native_224_dice.extend(float(x) for x in dice.detach().cpu().tolist())

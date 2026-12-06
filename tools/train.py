@@ -58,7 +58,13 @@ def build_command(args: argparse.Namespace) -> list[str]:
     script = ROOT / route.script
     output = args.output_dir / str(args.size) / args.model
     python = sys.executable
-    if route.route in {"april_general", "april_additional224", "april_additional512", "mamba512"}:
+    if route.route == "resnet_binary":
+        output = args.output_dir / "binary_bn_batch4_v2" / str(args.size) / args.model
+        command = [python, str(script), "--size", str(args.size),
+                   "--april-root", str(args.april_root), "--data-root", str(args.data_root),
+                   "--output-dir", str(output), "--models", args.model,
+                   "--run-mode", args.run_mode]
+    elif route.route in {"april_general", "april_additional224", "april_additional512", "mamba512"}:
         kind = "april_general224" if route.route == "april_additional224" else route.route
         command = [python, str(ROOT / "tools" / "_run_configured.py"),
                    "--kind", kind, "--script", str(script), "--model", args.model,

@@ -22,13 +22,15 @@ class RegistryTests(unittest.TestCase):
         self.assertEqual(find_route("sam3", 512).size, 512)
         self.assertEqual(find_route("sam3", 224).size, 224)
 
-    def test_legacy_models_are_evaluation_only(self):
+    def test_resnet_models_have_new_binary_training_routes(self):
         for model in ("fpn_resnet34", "deeplabv3plus_resnet34"):
             for size in (512, 224):
                 route = find_route(model, size)
                 self.assertEqual(route.family, "CNN")
-                self.assertEqual(route.status, "evaluation_only")
-                self.assertIsNone(route.script)
+                self.assertEqual(route.status, "route_available")
+                self.assertEqual(route.route, "resnet_binary")
+                self.assertTrue((ROOT / route.script).is_file())
+                self.assertIsNone(route.evaluation_script)
 
 
 if __name__ == "__main__":

@@ -361,9 +361,7 @@ class Filtered224Dataset(Dataset):
     """
     Every file in Size_224_filtered is a retained positive patch.
 
-    This class does NOT perform another lesion-area threshold. It rejects an
-    empty mask because that indicates the prepared dataset violates the final
-    Size_224 protocol.
+    This class retains every selected pair, including unexpected empty masks.
     """
 
     def __init__(
@@ -423,11 +421,7 @@ class Filtered224Dataset(Dataset):
                 "Non-224 samples found: " + ", ".join(bad[:10])
             )
         if empty:
-            raise RuntimeError(
-                "Size_224_filtered contains empty masks, which should already "
-                "have been removed. Examples: "
-                + ", ".join(empty[:10])
-            )
+            print(f"[DATA AUDIT] Retaining {len(empty)} empty masks")
 
     def __len__(self) -> int:
         return len(self.samples)

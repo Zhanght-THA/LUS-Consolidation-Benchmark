@@ -25,7 +25,7 @@
   },
   {
     "file": "train_legacy_resnet_transfer_224.py",
-    "sha256": "2fa1b85514d52ebdb9bd0f5159c34b842af14101a1ee88f083c5abfbe2b5ad11",
+    "sha256": "9b4376fee8316a5d76569d164098051e64a3ffd39638cf8dc323444cf1d56919",
     "original_resource": "file://$HOME/ML/train_legacy_resnet_transfer_224.py",
     "vscode_history_snapshot": "-3aeae80d/i0tX.py",
     "vscode_entry": {
@@ -33,7 +33,9 @@
       "timestamp": 1785917677601
     },
     "recovered_on": "2026-12-05",
-    "evidence_limit": "Recovered source; not a training-run log or proof of checkpoint identity."
+    "evidence_limit": "Recovered source; not a training-run log or proof of checkpoint identity.",
+    "original_sha256": "2fa1b85514d52ebdb9bd0f5159c34b842af14101a1ee88f083c5abfbe2b5ad11",
+    "release_edit": "Only workstation absolute paths redacted to ./historical_workstation/; original source digest preserved as original_sha256. Training logic unchanged."
   },
   {
     "file": "ablation_old.py",

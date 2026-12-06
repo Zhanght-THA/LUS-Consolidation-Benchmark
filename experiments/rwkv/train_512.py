@@ -163,7 +163,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--num-workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--min-foreground-pixels", type=int, default=100)
+    parser.add_argument("--min-foreground-pixels", type=int, choices=(0,), default=0)
     parser.add_argument("--max-train-samples", type=int, default=None)
     parser.add_argument("--max-val-samples", type=int, default=None)
     parser.add_argument("--max-test-samples", type=int, default=None)
@@ -288,6 +288,8 @@ class ConsolidationDataset(Dataset):
                 f"examples={missing_masks[:3] + extra_masks[:3]}"
             )
 
+        if min_foreground_pixels != 0:
+            raise ValueError("Fixed dataset: foreground filtering is disabled")
         retained: list[tuple[Path, Path, int]] = []
         excluded = 0
         for key in tqdm(
@@ -300,9 +302,6 @@ class ConsolidationDataset(Dataset):
             with Image.open(mask_path) as mask_image:
                 mask_array = np.asarray(mask_image.convert("L"))
             foreground_pixels = int(np.count_nonzero(mask_array > 0))
-            if foreground_pixels < min_foreground_pixels:
-                excluded += 1
-                continue
             retained.append((image_map[key], mask_path, foreground_pixels))
             if max_samples is not None and len(retained) >= max_samples:
                 break

@@ -39,7 +39,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.optim import AdamW
 from torch.optim.lr_scheduler import LambdaLR
-from torch.utils.data import DataLoader, Dataset, WeightedRandomSampler
+from torch.utils.data import DataLoader, Dataset
 from torchvision.transforms import InterpolationMode
 from torchvision.transforms import functional as TF
 from tqdm import tqdm
@@ -477,30 +477,8 @@ def check_patient_leakage(datasets: Dict[str, ConsolidationDataset]) -> None:
 
 
 def build_train_sampler(dataset: ConsolidationDataset, output_root: Path, samples_per_epoch: Optional[int]):
-    if not BALANCE_POSITIVE_IMAGES:
-        return None
-    flags = np.asarray(dataset.positive_flags(output_root / "train_positive_flags.json"), dtype=bool)
-    n_pos = int(flags.sum())
-    n_neg = int((~flags).sum())
-    if n_pos == 0 or n_neg == 0:
-        print(f"Balanced sampler disabled: positive={n_pos}, negative={n_neg}")
-        return None
-
-    p_pos = float(TARGET_POSITIVE_IMAGE_FRACTION)
-    weights = np.where(flags, p_pos / n_pos, (1.0 - p_pos) / n_neg).astype(np.float64)
-    n_samples = len(dataset) if samples_per_epoch is None else int(samples_per_epoch)
-    generator = torch.Generator()
-    generator.manual_seed(SEED)
-    print(
-        f"Weighted sampler: train={len(dataset)}, positive={n_pos}, negative={n_neg}, "
-        f"target_positive_fraction={p_pos:.2f}, samples_per_epoch={n_samples}"
-    )
-    return WeightedRandomSampler(
-        torch.as_tensor(weights, dtype=torch.double),
-        num_samples=n_samples,
-        replacement=True,
-        generator=generator,
-    )
+    """Fixed membership: natural shuffle, no balancing or resampling."""
+    return None
 
 
 # =============================================================================
@@ -864,7 +842,7 @@ def build_dataloaders(
         batch_size=int(spec["batch_size"]),
         sampler=sampler,
         shuffle=sampler is None,
-        drop_last=True,
+        drop_last=False,
         generator=generator,
         **common_kwargs,
     )

@@ -130,12 +130,8 @@ def scan_split(split: str) -> List[Tuple[Path, Path]]:
         image_arr, mask = read_gray(image), read_mask(mask_path)
         if image_arr.shape != (IMAGE_SIZE, IMAGE_SIZE) or mask.shape != (IMAGE_SIZE, IMAGE_SIZE):
             raise ValueError(f"Expected 224x224 pair: {image}, {mask_path}")
-        if not mask.any():
-            raise ValueError(f"Size_224_filtered must not contain empty masks: {mask_path}")
-        if mask[0].any() or mask[-1].any() or mask[:, 0].any() or mask[:, -1].any():
-            raise ValueError(f"Size_224_filtered foreground touches image border: {mask_path}")
         pairs.append((image, mask_path))
-    log(f"[{split}] validated {len(pairs)} filtered positive images")
+    log(f"[{split}] validated {len(pairs)} selected images")
     return pairs
 
 
@@ -294,7 +290,7 @@ def main() -> None:
     pos_weight = float(np.clip(raw_pos_weight, *POS_WEIGHT_CLIP))
     config = {
         "model": "segformer_b2", "size": IMAGE_SIZE, "data_root": str(DATA_ROOT),
-        "filtered_positive_nonborder_required": True, "selection_metric": "native_224_val_mean_dice",
+        "fixed_dataset_membership": True, "selection_metric": "native_224_val_mean_dice",
         "model_name_or_path": MODEL_NAME_OR_PATH, "image_mean": [gray_mean] * 3,
         "image_std": [gray_std] * 3, "epochs": EPOCHS, "batch_size": BATCH_SIZE,
         "effective_batch_size": BATCH_SIZE * GRAD_ACCUM_STEPS,

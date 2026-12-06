@@ -193,8 +193,6 @@ class Native512MeanDiceValidator(SemanticSegmentationValidator):
         target_fg = targets == FOREGROUND_CLASS
         pred_pixels = pred_fg.flatten(1).sum(1).to(torch.float64)
         target_pixels = target_fg.flatten(1).sum(1).to(torch.float64)
-        if torch.any(target_pixels == 0):
-            raise RuntimeError("Size_512 validation unexpectedly contains an empty foreground mask")
         intersections = (pred_fg & target_fg).flatten(1).sum(1).to(torch.float64)
         dice = (2.0 * intersections) / (pred_pixels + target_pixels).clamp_min(1.0)
         self.native_512_dice.extend(float(x) for x in dice.detach().cpu().tolist())
