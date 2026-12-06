@@ -21,7 +21,7 @@ def main() -> int:
     p.add_argument("--size", type=int, choices=(224, 512), required=True)
     p.add_argument("--data-root", type=Path, required=True)
     p.add_argument("--output-dir", type=Path, required=True)
-    p.add_argument("--run-mode", choices=("smoke", "formal"), required=True)
+    p.add_argument("--run-mode", choices=("formal",), required=True)
     p.add_argument("--april-root", type=Path, required=True)
     args = p.parse_args()
 
@@ -37,39 +37,20 @@ def main() -> int:
     module.RUN_MODE = args.run_mode
     module.OUTPUT_ROOT = args.output_dir.resolve()
     module.PROJECT_ROOT = args.april_root.resolve()
-    if args.run_mode == "formal":
-        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-        from lusbench.registry import find_route
-        from lusbench.training_config import read_models, track_options
-        row = read_models()[find_route(args.model, args.size).display_name]
-        track = track_options(row, args.size)
-        settings = dict(batch_size=int(track["physical batch size"]),
-                        grad_accum=int(track["accumulation steps"]),
-                        lr=float(track["initial learning rate"]),
-                        grad_clip_norm=float(track["gradient clipping"]),
-                        amp_dtype=track["training precision"])
-        spec = module.MODEL_SPECS[args.model]
-        spec.update(settings)
-        if "override_by_size" in spec:
-            spec["override_by_size"].setdefault(args.size, {}).update(settings)
-    if args.run_mode == "smoke":
-        module.NUM_WORKERS = 0
-        if args.model == 'pvtb2_emcad':
-            # One-batch diagnostics need a real update, not AMP scale calibration.
-            module.USE_AMP = False
-            print('Smoke PVT-EMCAD uses FP32; formal training retains its AMP setting.', flush=True)
-        for spec in getattr(module, 'MODEL_SPECS', {}).values():
-            if isinstance(spec, dict):
-                spec['batch_size'] = min(int(spec.get('batch_size', 2)), 2)
-                spec['grad_accum'] = 1
-                spec['warmup_epochs'] = 0
-        if hasattr(module, 'get_model_spec'):
-            original_spec = module.get_model_spec
-            def tiny_spec(name):
-                spec = dict(original_spec(name))
-                spec.update(batch_size=min(int(spec.get('batch_size', 2)), 2), grad_accum=1, warmup_epochs=0)
-                return spec
-            module.get_model_spec = tiny_spec
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from lusbench.registry import find_route
+    from lusbench.training_config import read_models, track_options
+    row = read_models()[find_route(args.model, args.size).display_name]
+    track = track_options(row, args.size)
+    settings = dict(batch_size=int(track["physical batch size"]),
+                    grad_accum=int(track["accumulation steps"]),
+                    lr=float(track["initial learning rate"]),
+                    grad_clip_norm=float(track["gradient clipping"]),
+                    amp_dtype=track["training precision"])
+    spec = module.MODEL_SPECS[args.model]
+    spec.update(settings)
+    if "override_by_size" in spec:
+        spec["override_by_size"].setdefault(args.size, {}).update(settings)
     if args.kind in {"april_general", "april_general224"}:
         # These trainers rebuild OUTPUT_ROOT from OUTPUT_BASE for each task.
         module.OUTPUT_BASE = args.output_dir.resolve()

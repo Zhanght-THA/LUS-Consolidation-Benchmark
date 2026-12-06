@@ -27,11 +27,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--size", type=int, choices=(224, 512))
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--show-command", action="store_true")
-    parser.add_argument("--sample", "--smoke", dest="smoke", action="store_true", help="Use the shared five-patient adapter; available for all 36 models on either track")
-    parser.add_argument("--pth", type=Path)
-    parser.add_argument("--subset", type=Path)
-    parser.add_argument("--out", type=Path)
-    parser.add_argument("--runtime-config", type=Path)
     parser.add_argument("forwarded", nargs=argparse.REMAINDER,
                         help="Backend-specific arguments after --")
     return parser.parse_args()
@@ -47,16 +42,6 @@ def main() -> int:
     if not args.model or not args.size:
         raise SystemExit("--model and --size are required unless --list is used")
     route = find_route(args.model, args.size)
-    if args.smoke:
-        if not all((args.pth, args.subset, args.out)):
-            raise SystemExit('--sample requires --pth, --subset and --out')
-        aliases = {'fpn_resnet34': 'Resnet34_fpn', 'deeplabv3plus_resnet34': 'Resnet34_DLV3', 'usfm_transfer': 'USFM'}
-        command = [sys.executable, str(ROOT / 'tools/smoke.py'), '--models', aliases.get(args.model, args.model),
-                   '--size', str(args.size), '--pth', str(args.pth), '--subset', str(args.subset), '--out', str(args.out)]
-        if args.runtime_config:
-            command += ['--runtime-config', str(args.runtime_config)]
-        print(shlex.join(command), flush=True)
-        return 0 if args.show_command else subprocess.run(command, cwd=ROOT).returncode
     if not route.evaluation_script:
         raise SystemExit(f"No standalone evaluator for {route.model}/{route.size}: {route.note}")
     forwarded = list(args.forwarded)

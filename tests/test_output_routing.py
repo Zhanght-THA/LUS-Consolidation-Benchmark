@@ -31,16 +31,15 @@ def main():
     result.write_text(RUN_MODE)
 ''')
             for size in (224, 512):
-                for mode in ('smoke', 'formal'):
-                    for kind in ('april_general', 'april_general224'):
-                        destination = root / f'{size}_{mode}_{kind}'
-                        command = [sys.executable, '-B', str(ROOT / 'tools/_run_configured.py'),
-                            '--kind', kind, '--script', str(script), '--model', 'nnunet_2d',
-                            '--size', str(size), '--data-root', str(root / 'data'),
-                            '--output-dir', str(destination), '--run-mode', mode, '--april-root', str(root)]
-                        result = subprocess.run(command, capture_output=True, text=True, timeout=30)
-                        self.assertEqual(result.returncode, 0, result.stderr)
-                        self.assertEqual((destination / f'size{size}' / 'result.txt').read_text(), mode)
+                for kind in ('april_general', 'april_general224'):
+                    destination = root / f'{size}_{kind}'
+                    command = [sys.executable, '-B', str(ROOT / 'tools/_run_configured.py'),
+                        '--kind', kind, '--script', str(script), '--model', 'nnunet_2d',
+                        '--size', str(size), '--data-root', str(root / 'data'),
+                        '--output-dir', str(destination), '--run-mode', 'formal', '--april-root', str(root)]
+                    result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual((destination / f'size{size}' / 'result.txt').read_text(), 'formal')
             self.assertFalse((root / 'wrong_source_output').exists())
 
     @unittest.skipUnless(shutil.which('git'), 'Git required for release file selection')

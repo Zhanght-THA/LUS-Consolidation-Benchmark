@@ -34,18 +34,10 @@ python tools/train.py --model deeplabv3plus_resnet34 --size 224 \
   --data-root /path/to/Audit_data/Size_224 --output-dir ./outputs/new_binary
 ```
 
-Either model supports either size. Use `--dry-run` to inspect commands or
-`--run-mode smoke` for a short run before formal training. Output paths include
+Either model supports either size. Use `--dry-run` to inspect commands. Output paths include
 `binary_bn_batch4_v2/<size>/<model>` to separate them from historical runs.
 Use the CNN/MONAI environment plus `segmentation-models-pytorch` (the historical
 evaluation used SMP 0.5.0; a new run must record its actual version).
 The 512 backend requires the bundled APRIL tree and MONAI, even for this factory.
 
-The training backend performs the final best-checkpoint test. Do not send new
-two-logit checkpoints to the historical channel-2 evaluator or historical smoke
-adapter. No separate checkpoint-only evaluator is registered for the new route.
-
-Local validation covered routing, syntax, inherited configuration and model
-wrapper contracts. Real backend/GPU smoke and dataset audit are performed on
-the original host before formal training. See that run's status and logs for
-completion evidence; source availability alone is not a completed experiment.
+The training backend evaluates its best checkpoint on the test split.

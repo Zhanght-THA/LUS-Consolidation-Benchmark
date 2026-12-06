@@ -25,7 +25,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--size", type=int, choices=(224, 512))
     parser.add_argument("--data-root", type=Path)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "outputs")
-    parser.add_argument("--run-mode", choices=("smoke", "formal"), default="formal")
+    parser.add_argument("--run-mode", choices=("formal",), default="formal")
     parser.add_argument("--april-root", type=Path, default=ROOT / "third_party" / "april_medseg")
     parser.add_argument("--list", action="store_true")
     parser.add_argument("--dry-run", action="store_true")
@@ -38,17 +38,6 @@ def list_routes() -> None:
     print(f"{'model':<28} {'size':<5} {'family':<16} {'status':<18} note")
     for route in ROUTES:
         print(f"{route.model:<28} {route.size:<5} {route.family:<16} {route.status:<18} {route.note}")
-
-
-def smoke_args(route: str) -> list[str]:
-    if route == "sam512":
-        return ["--epochs", "1", "--patience", "1", "--max-train-samples", "8",
-                "--max-val-samples", "4", "--max-test-samples", "4"]
-    if route == "s2denet":
-        return ["--epochs", "1", "--patience", "1", "--warmup-epochs", "0", "--workers", "0"]
-    if route in {"yolo_family", "usfm_encoder"}:
-        return ["--epochs", "1", "--patience", "1", "--warmup-epochs", "0"]
-    return []
 
 
 def build_command(args: argparse.Namespace) -> list[str]:
@@ -118,28 +107,25 @@ def build_command(args: argparse.Namespace) -> list[str]:
     else:
         raise AssertionError(route.route)
 
-    if args.run_mode == "formal":
-        row = read_models()[route.display_name]
-        track = track_options(row, args.size)
-        if route.route in {"monai512", "monai224", "rwkv512", "rwkv224", "resnet_binary",
-                           "sam512", "sam224", "sam3", "usfm_encoder"}:
-            lr_flag = "--decoder-lr" if route.route == "usfm_encoder" else "--lr"
-            command.extend(["--batch-size", track["physical batch size"],
-                            "--grad-accum", track["accumulation steps"],
-                            lr_flag, track["initial learning rate"],
-                            "--weight-decay", row["Weight decay"],
-                            "--grad-clip", track["gradient clipping"],
-                            "--amp-dtype", track["training precision"]])
-        elif route.route == "yolo_family":
-            command.extend(["--batch-size", track["physical batch size"],
-                            "--effective-batch-size", track["effective batch size or nbs"],
-                            "--lr", track["initial learning rate"], "--weight-decay", row["Weight decay"]])
-        elif route.route == "s2denet":
-            command.extend(["--micro-batch", track["physical batch size"],
-                            "--lr", track["initial learning rate"], "--weight-decay", row["Weight decay"],
-                            "--grad-clip", track["gradient clipping"]])
-    if args.run_mode == "smoke":
-        command.extend(smoke_args(route.route))
+    row = read_models()[route.display_name]
+    track = track_options(row, args.size)
+    if route.route in {"monai512", "monai224", "rwkv512", "rwkv224", "resnet_binary",
+                       "sam512", "sam224", "sam3", "usfm_encoder"}:
+        lr_flag = "--decoder-lr" if route.route == "usfm_encoder" else "--lr"
+        command.extend(["--batch-size", track["physical batch size"],
+                        "--grad-accum", track["accumulation steps"],
+                        lr_flag, track["initial learning rate"],
+                        "--weight-decay", row["Weight decay"],
+                        "--grad-clip", track["gradient clipping"],
+                        "--amp-dtype", track["training precision"]])
+    elif route.route == "yolo_family":
+        command.extend(["--batch-size", track["physical batch size"],
+                        "--effective-batch-size", track["effective batch size or nbs"],
+                        "--lr", track["initial learning rate"], "--weight-decay", row["Weight decay"]])
+    elif route.route == "s2denet":
+        command.extend(["--micro-batch", track["physical batch size"],
+                        "--lr", track["initial learning rate"], "--weight-decay", row["Weight decay"],
+                        "--grad-clip", track["gradient clipping"]])
     extra = list(args.extra)
     if extra and extra[0] == "--":
         extra = extra[1:]
