@@ -126,10 +126,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
     parser.add_argument("--deterministic", action="store_true")
 
-    # These limits are for the initial local smoke test only. Zero means all.
-    parser.add_argument("--max-train-samples", type=int, default=0)
-    parser.add_argument("--max-val-samples", type=int, default=0)
-    parser.add_argument("--max-test-samples", type=int, default=0)
     return parser.parse_args()
 
 
@@ -228,7 +224,6 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
         min_mask_pixels: int,
         model_input_size: int,
         augment: bool,
-        max_samples: int = 0,
     ) -> None:
         self.split_root = split_root
         self.foreground_values = tuple(foreground_values)
@@ -246,8 +241,6 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
             mask = load_binary_mask(mask_path, self.foreground_values)
             retained.append((image_path, mask_path))
 
-        if max_samples > 0:
-            retained = retained[:max_samples]
         if not retained:
             raise RuntimeError(
                 f"No samples remain in {split_root} after min_mask_pixels={min_mask_pixels}. "
@@ -723,19 +716,16 @@ def build_datasets(args: argparse.Namespace) -> tuple[ConsolidationDataset, ...]
     train_dataset = ConsolidationDataset(
         args.data_root / "train",
         augment=not args.no_augment,
-        max_samples=args.max_train_samples,
         **common,
     )
     val_dataset = ConsolidationDataset(
         args.data_root / "val",
         augment=False,
-        max_samples=args.max_val_samples,
         **common,
     )
     test_dataset = ConsolidationDataset(
         args.data_root / "test",
         augment=False,
-        max_samples=args.max_test_samples,
         **common,
     )
     return train_dataset, val_dataset, test_dataset

@@ -75,7 +75,7 @@ OUTPUT_ROOT = OUTPUT_BASE / f"size{IMAGE_SIZE}"
 # AutoDL 两张 A800 通常可见为 cuda:0 和 cuda:1。
 # 设置 GPU_IDS=[0] 则单卡顺序跑；设置 [0, 1] 则一个脚本内双卡并行调度任务。
 GPU_IDS = [0]
-RUN_MODE = "formal"  # 先 smoke；成功后改为 formal。
+RUN_MODE = "formal"
 
 # 低环境复杂度优先选择：CNN / Transformer / KAN / xLSTM。
 # 不放 U-RWKV/RWKV-UNet/SAM 系列，因为它们需要额外 CUDA kernel、prompt、预训练权重或特殊输入流程。
@@ -145,15 +145,6 @@ FAIL_FAST = False
 # Formal mode keeps a fixed compute budget per epoch for fairness and time control.
 # Set samples_per_epoch=None if you want a true full pass over every training image per epoch.
 RUN_PRESETS = {
-    "smoke": {
-        "epochs": 1,
-        "samples_per_epoch": None,
-        "patience": 1,
-        "val_interval": 1,
-        "max_val_samples": 2,
-        "max_test_samples": 5,
-        "warmup_epochs": 0,
-    },
     "formal": {
         "epochs": 600,
         "samples_per_epoch": None,

@@ -41,7 +41,6 @@ BATCH_SIZE = 16
 VAL_BATCH_SIZE = 16
 GRAD_ACCUM_STEPS = 1
 NUM_WORKERS = 4
-MAX_SAMPLES_PER_SPLIT = None
 LEARNING_RATE = 1e-4
 WEIGHT_DECAY = 1e-4
 WARMUP_EPOCHS = 10
@@ -125,8 +124,6 @@ def find_mask(mask_dir: Path, image: Path) -> Path:
 def scan_split(split: str) -> List[Tuple[Path, Path]]:
     image_dir, mask_dir = DATA_ROOT / split / "images", DATA_ROOT / split / "masks"
     images = sorted(p for p in image_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS)
-    if MAX_SAMPLES_PER_SPLIT is not None:
-        images = images[: int(MAX_SAMPLES_PER_SPLIT)]
     if not images:
         raise RuntimeError(f"No images found in {image_dir}")
     pairs: List[Tuple[Path, Path]] = []
@@ -175,14 +172,6 @@ class Filtered224Dataset(Dataset):
 class SegFormerBinaryWrapper(nn.Module):
     def __init__(self, base_model: str) -> None:
         super().__init__()
-        if globals().get('SMOKE_RANDOM_INIT', False):
-            from transformers import SegformerConfig
-            config = SegformerConfig.from_pretrained(base_model, local_files_only=True)
-            config.num_labels = 2
-            config.id2label = {0: 'background', 1: 'consolidation'}
-            config.label2id = {'background': 0, 'consolidation': 1}
-            self.net = SegformerForSemanticSegmentation(config)
-            return
         self.net = SegformerForSemanticSegmentation.from_pretrained(
             base_model,
             num_labels=2,

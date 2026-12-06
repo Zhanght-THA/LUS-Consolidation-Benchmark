@@ -54,7 +54,7 @@ DATA_ROOT = (PROJECT_ROOT / "./datasets/Size_512").resolve()
 OUTPUT_ROOT = PROJECT_ROOT / "output" / "consolidation_size512_benchmark"
 
 GPU_ID = 0
-RUN_MODE = "formal"  # 'smoke' first; change to 'formal' after it succeeds
+RUN_MODE = "formal"
 MODELS_TO_RUN = [
     # "unet",             # same-protocol control baseline
     # "aau_net",          # ultrasound-oriented attention CNN
@@ -115,18 +115,7 @@ RESUME_FROM_LAST = True
 SKIP_COMPLETED_MODELS = True
 FAIL_FAST = False
 
-# Smoke run tests the entire pipeline quickly. Formal mode traverses the full
-# training set once per epoch without a replacement sampler.
 RUN_PRESETS = {
-    "smoke": {
-        "epochs": 1,
-        "samples_per_epoch": None,
-        "patience": 1,
-        "val_interval": 1,
-        "max_val_samples": 2,
-        "max_test_samples": 5,
-        "warmup_epochs": 0,
-    },
     "formal": {
         "epochs": 600,
         "samples_per_epoch": None,

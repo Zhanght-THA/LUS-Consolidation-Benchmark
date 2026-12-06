@@ -8,8 +8,7 @@ It does not modify the original train.py/test.py.
 
 Workflow:
   1. Edit the USER SETTINGS section below.
-  2. Keep RUN_MODE='smoke' for a short pipeline test.
-  3. Change RUN_MODE='formal' and run this file again.
+  2. Run this file to start training.
 
 Outputs per architecture:
   best_model.pth, last_model.pth, history.csv,
@@ -54,7 +53,7 @@ DATA_ROOT = (PROJECT_ROOT / "./datasets/Size_512").resolve()
 OUTPUT_ROOT = PROJECT_ROOT / "output" / f"consolidation_size512_mamba_benchmark_{time.strftime('%Y%m%d_%H%M%S')}"
 
 GPU_ID = 0
-RUN_MODE = "formal"  # 'smoke' first; change to 'formal' after it succeeds
+RUN_MODE = "formal"
 MODELS_TO_RUN = [
     "swin_umamba",
     "mamba_unet",      # Mamba-UNet
@@ -121,19 +120,7 @@ RESUME_FROM_LAST = True
 SKIP_COMPLETED_MODELS = True
 FAIL_FAST = False
 
-# Smoke run tests the entire pipeline quickly. Formal mode uses a fixed image
-# budget per epoch, so all architectures see the same amount of data and have
-# the same effective batch size despite different physical batch sizes.
 RUN_PRESETS = {
-    "smoke": {
-        "epochs": 1,
-        "samples_per_epoch": None,
-        "patience": 1,
-        "val_interval": 1,
-        "max_val_samples": 2,
-        "max_test_samples": 5,
-        "warmup_epochs": 0,
-    },
     "formal": {
         "epochs": 600,
         "samples_per_epoch": None,

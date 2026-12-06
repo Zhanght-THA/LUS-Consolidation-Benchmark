@@ -516,9 +516,6 @@ def parse_args() -> argparse.Namespace:
             "Fixed dataset membership: only zero is accepted."
         ),
     )
-    parser.add_argument("--max-train-samples", type=int, default=None)
-    parser.add_argument("--max-val-samples", type=int, default=None)
-    parser.add_argument("--max-test-samples", type=int, default=None)
     parser.add_argument("--no-augment", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--skip-completed", action="store_true")
@@ -619,14 +616,6 @@ def apply_overrides(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     preset = dict(PROTOCOL.PRESETS[args.run_mode])
     for key in ("epochs", "warmup_epochs", "patience"):
-        value = getattr(args, key)
-        if value is not None:
-            preset[key] = value
-    for key in (
-        "max_train_samples",
-        "max_val_samples",
-        "max_test_samples",
-    ):
         value = getattr(args, key)
         if value is not None:
             preset[key] = value

@@ -150,10 +150,6 @@ def parse_args() -> argparse.Namespace:
         "--resume", nargs="?", const="auto", default=None,
         help="Resume from a checkpoint path; --resume alone uses output last.pt",
     )
-    parser.add_argument(
-        "--preflight-only", action="store_true",
-        help="Validate files and run one forward/loss pass without training",
-    )
     return parser.parse_args()
 
 
@@ -950,8 +946,6 @@ def main() -> None:
         f"edge={tuple(edge_prob.shape)} loss={float(preflight_loss):.6f} "
         f"params={total_parameters:,}"
     )
-    if args.preflight_only:
-        return
 
     optimizer = torch.optim.AdamW(
         model.parameters(), lr=args.lr, weight_decay=args.weight_decay

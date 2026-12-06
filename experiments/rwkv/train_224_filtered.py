@@ -34,7 +34,7 @@ IMPORTANT:
 
 Examples:
   python experiments/rwkv/train_224_filtered.py \
-      --model rwkv_unet --run-mode smoke --gpu 0
+      --model rwkv_unet --run-mode formal --gpu 0
 
   python experiments/rwkv/train_224_filtered.py \
       --model u_rwkv --run-mode formal --gpu 0
@@ -99,14 +99,6 @@ MODEL_SPECS: Dict[str, Dict[str, Any]] = {
 }
 
 PRESETS: Dict[str, Dict[str, Optional[int]]] = {
-    "smoke": {
-        "epochs": 1,
-        "warmup_epochs": 0,
-        "patience": 1,
-        "max_train_samples": 2,
-        "max_val_samples": 2,
-        "max_test_samples": 5,
-    },
     "formal": {
         "epochs": 600,
         "warmup_epochs": 10,
@@ -189,9 +181,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--skip-completed", action="store_true")
 
-    parser.add_argument("--max-train-samples", type=int, default=None)
-    parser.add_argument("--max-val-samples", type=int, default=None)
-    parser.add_argument("--max-test-samples", type=int, default=None)
 
     return parser.parse_args()
 
@@ -900,14 +889,6 @@ def train(args: argparse.Namespace) -> Dict[str, Any]:
         if value is not None:
             preset[key] = int(value)
 
-    for key in (
-        "max_train_samples",
-        "max_val_samples",
-        "max_test_samples",
-    ):
-        value = getattr(args, key)
-        if value is not None:
-            preset[key] = int(value)
 
     model_spec = MODEL_SPECS[args.model]
     batch_size = (

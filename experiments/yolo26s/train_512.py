@@ -37,7 +37,6 @@ EPOCHS = 600
 BATCH_SIZE = 4
 PRED_BATCH_SIZE = 4
 NUM_WORKERS = 4
-MAX_SAMPLES_PER_SPLIT = None
 PATIENCE = 15
 LEARNING_RATE = 1e-4
 WEIGHT_DECAY = 1e-4
@@ -74,8 +73,6 @@ def scan_native_split(split: str) -> List[Tuple[Path, Path]]:
     if not image_dir.is_dir() or not mask_dir.is_dir():
         raise FileNotFoundError(f"Incomplete split: {image_dir}, {mask_dir}")
     images = sorted(p for p in image_dir.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS)
-    if MAX_SAMPLES_PER_SPLIT is not None:
-        images = images[: int(MAX_SAMPLES_PER_SPLIT)]
     if not images:
         raise RuntimeError(f"No images found in {image_dir}")
     pairs: List[Tuple[Path, Path]] = []
@@ -262,7 +259,6 @@ def resolve_weights() -> Path:
     return path
 
 
-SMOKE_CHECK = False
 
 
 def main() -> None:
@@ -294,8 +290,8 @@ def main() -> None:
         pretrained=True, trainer=Native512MeanDiceTrainer,
         optimizer="AdamW", lr0=LEARNING_RATE, weight_decay=WEIGHT_DECAY,
         warmup_epochs=WARMUP_EPOCHS, patience=PATIENCE, val=True, save=True,
-        save_period=-1, cache=False, amp=not SMOKE_CHECK, seed=SEED, deterministic=True,
-        nbs=BATCH_SIZE if SMOKE_CHECK else 64,
+        save_period=-1, cache=False, amp=True, seed=SEED, deterministic=True,
+        nbs=64,
         rect=False, multi_scale=0.0, cos_lr=True,
         hsv_h=0.0, hsv_s=0.0, hsv_v=0.0,
         degrees=8.0, translate=0.03, scale=0.05, shear=0.0, perspective=0.0,

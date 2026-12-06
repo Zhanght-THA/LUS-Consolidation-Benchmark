@@ -73,7 +73,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         formatter_class=argparse.ArgumentDefaultsHelpFormatter
     )
-    parser.add_argument("--run-mode", choices=("smoke", "formal"), default="formal")
+    parser.add_argument("--run-mode", choices=("formal",), default="formal")
     parser.add_argument(
         "--data-root",
         type=Path,
@@ -132,35 +132,20 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--no-augment", action="store_true")
     parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
     parser.add_argument("--deterministic", action="store_true")
-    parser.add_argument("--max-train-samples", type=int, default=None)
-    parser.add_argument("--max-val-samples", type=int, default=None)
-    parser.add_argument("--max-test-samples", type=int, default=None)
     return parser.parse_args()
 
 
-def apply_run_mode_defaults(args: argparse.Namespace) -> None:
-    if args.run_mode == "smoke":
-        defaults = {
-            "epochs": 1,
-            "patience": 2,
-            "warmup_epochs": 0,
-            "grad_accum": 1,
-            "num_workers": 0,
-            "max_train_samples": 4,
-            "max_val_samples": 2,
-            "max_test_samples": 2,
-        }
-    else:
-        defaults = {
-            "epochs": 600,
-            "patience": 15,
-            "warmup_epochs": 10,
-            "grad_accum": 4,
-            "num_workers": 4,
-            "max_train_samples": 0,
-            "max_val_samples": 0,
-            "max_test_samples": 0,
-        }
+def apply_training_defaults(args: argparse.Namespace) -> None:
+    defaults = {
+        "epochs": 600,
+        "patience": 15,
+        "warmup_epochs": 10,
+        "grad_accum": 4,
+        "num_workers": 4,
+
+
+
+    }
     for name, value in defaults.items():
         if getattr(args, name) is None:
             setattr(args, name, value)
@@ -343,7 +328,6 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
         min_mask_pixels: int,
         model_input_size: int,
         augment: bool,
-        max_samples: int,
         split: str,
     ) -> None:
         self.foreground_values = tuple(foreground_values)
@@ -357,8 +341,6 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
         for record in tqdm(records, desc=f"Scanning {split} masks", leave=False):
             mask = load_binary_mask(record.mask_path, self.foreground_values)
             retained.append(record)
-        if max_samples > 0:
-            retained = retained[:max_samples]
         if not retained:
             raise RuntimeError(
                 f"No {split} samples remain after min_mask_pixels={min_mask_pixels}"
@@ -1049,21 +1031,18 @@ def make_datasets(
     train = ConsolidationDataset(
         records_by_split["train"],
         augment=not args.no_augment,
-        max_samples=args.max_train_samples,
         split="train",
         **common,
     )
     val = ConsolidationDataset(
         records_by_split["val"],
         augment=False,
-        max_samples=args.max_val_samples,
         split="val",
         **common,
     )
     test = ConsolidationDataset(
         records_by_split["test"],
         augment=False,
-        max_samples=args.max_test_samples,
         split="test",
         **common,
     )
@@ -1083,7 +1062,7 @@ def prefixed_metrics(prefix: str, metrics: dict[str, float]) -> dict[str, float]
 
 def main() -> None:
     args = parse_args()
-    apply_run_mode_defaults(args)
+    apply_training_defaults(args)
     validate_args(args)
     os.environ["CUDA_VISIBLE_DEVICES"] = str(args.gpu)
     seed_everything(args.seed, args.deterministic)

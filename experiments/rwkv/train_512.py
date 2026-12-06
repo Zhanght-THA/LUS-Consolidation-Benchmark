@@ -74,14 +74,6 @@ MODEL_SPECS: dict[str, dict[str, Any]] = {
 }
 
 PRESETS: dict[str, dict[str, Any]] = {
-    "smoke": {
-        "epochs": 1,
-        "warmup_epochs": 0,
-        "patience": 1,
-        "max_train_samples": 2,
-        "max_val_samples": 2,
-        "max_test_samples": 5,
-    },
     "formal": {
         "epochs": 600,
         "warmup_epochs": 10,
@@ -165,9 +157,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--num-workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
     parser.add_argument("--min-foreground-pixels", type=int, choices=(0,), default=0)
-    parser.add_argument("--max-train-samples", type=int, default=None)
-    parser.add_argument("--max-val-samples", type=int, default=None)
-    parser.add_argument("--max-test-samples", type=int, default=None)
     parser.add_argument("--no-augment", action="store_true")
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--skip-completed", action="store_true")
@@ -1605,14 +1594,6 @@ def main() -> None:
 
     preset = dict(PRESETS[args.run_mode])
     for key in ("epochs", "warmup_epochs", "patience"):
-        value = getattr(args, key)
-        if value is not None:
-            preset[key] = value
-    for key in (
-        "max_train_samples",
-        "max_val_samples",
-        "max_test_samples",
-    ):
         value = getattr(args, key)
         if value is not None:
             preset[key] = value

@@ -47,7 +47,6 @@ def main() -> int:
     module.EPOCHS = int(row["Maximum epochs"])
     module.PATIENCE = 15
     module.WARMUP_EPOCHS = 10
-    module.MAX_SAMPLES_PER_SPLIT = None
 
     if args.kind == "segformer":
         if args.base_model is not None:

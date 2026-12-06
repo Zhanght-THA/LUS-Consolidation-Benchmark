@@ -118,14 +118,6 @@ EARLY_STOPPING_MIN_DELTA = 1e-4
 MAX_NONFINITE_BATCHES_PER_EPOCH = 2
 
 PRESETS: Dict[str, Dict[str, Optional[int]]] = {
-    "smoke": {
-        "epochs": 1,
-        "warmup_epochs": 0,
-        "patience": 1,
-        "max_train_samples": 2,
-        "max_val_samples": 2,
-        "max_test_samples": 5,
-    },
     "formal": {
         "epochs": 600,
         "warmup_epochs": 10,
@@ -327,9 +319,6 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--num-workers", type=int, default=4)
     parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
-    parser.add_argument("--max-train-samples", type=int, default=None)
-    parser.add_argument("--max-val-samples", type=int, default=None)
-    parser.add_argument("--max-test-samples", type=int, default=None)
     parser.add_argument("--no-augment", action="store_true")
     parser.add_argument("--deterministic", action="store_true")
     parser.add_argument("--resume", action="store_true")
@@ -547,7 +536,6 @@ class Consolidation224Dataset(Dataset):
 
         names = sorted(image_map)
         if max_samples is not None:
-            # Deterministic smoke subset, not random sampling.
             names = names[: int(max_samples)]
 
         self.samples: List[Tuple[Path, Path, str]] = [
@@ -1867,14 +1855,6 @@ def main() -> None:
         if override is not None:
             preset[key] = int(override)
 
-    for key in (
-        "max_train_samples",
-        "max_val_samples",
-        "max_test_samples",
-    ):
-        override = getattr(args, key)
-        if override is not None:
-            preset[key] = int(override)
 
     timestamp = time.strftime("%Y%m%d_%H%M%S")
     output_root = (
