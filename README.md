@@ -41,7 +41,7 @@ Dataset is available at https://doi.org/10.5281/zenodo.24386012 soon once the pa
 
 ## Training
 
-[MODEL_COVERAGE.csv](MODEL_COVERAGE.csv) lists initialization, trainable parameters, batch sizes, precision, preprocessing and training settings for both tracks.
+[MODEL_COVERAGE.csv](MODEL_COVERAGE.csv) lists initialization, trainable parameters, batch sizes, precision, preprocessing and training settings for both tracks. The [supplementary material](Supplement/) also includes lesion detection, AP and FROC results at three mask IoU thresholds.
 
 Activate the model's environment and run the commands from the repository root. Use `python tools/train.py --list` to find model identifiers and supported image sizes.
 
