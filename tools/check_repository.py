@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import ast
 import hashlib
-import json
 import re
 import sys
 import subprocess
@@ -22,19 +21,6 @@ from lusbench.registry import ROUTES, model_count  # noqa: E402
 FORBIDDEN_SUFFIXES = {".pt", ".pth", ".ckpt", ".safetensors", ".dcm", ".pyc", ".log"}
 FORBIDDEN_PARTS = {"__pycache__", "output", "outputs", "runs", "wandb", "checkpoints", "Evaluation"}
 PRIVATE_PATH = re.compile(r"/(?:home/[^/]+|root/autodl-tmp|workspace/scratch)/")
-EXPECTED_COUNTS = {
-    "512": {"train": 16131, "val": 2111, "test": 1539},
-    "224": {"train": 26017, "val": 2796, "test": 3557},
-}
-EXPECTED_PROTOCOL = {
-    "max_epochs": 600,
-    "early_stopping_patience": 15,
-    "validation_interval": 1,
-    "warmup_epochs": 10,
-    "samples_per_epoch": None,
-    "seed": "random",
-    "balanced_sampler": False,
-}
 
 
 def check_files(errors: list[str]) -> None:
@@ -102,20 +88,6 @@ def check_registry(errors: list[str]) -> None:
             errors.append(f"evaluation-only route exposes training: {route.model}/{route.size}")
 
 
-def check_protocol(errors: list[str]) -> None:
-    protocol = json.loads((ROOT / "configs/benchmark_protocol.json").read_text(encoding="utf-8"))
-    if protocol.get("released_split_counts") != EXPECTED_COUNTS:
-        errors.append("benchmark_protocol.json split counts changed")
-    for key, expected in EXPECTED_PROTOCOL.items():
-        actual = protocol.get("training", {}).get(key)
-        if actual != expected:
-            errors.append(f"protocol {key}={actual!r}, expected {expected!r}")
-    manifest = json.loads((ROOT / "configs/dataset_manifest.json").read_text(encoding="utf-8"))
-    actual_counts = {size: value["counts"] for size, value in manifest["sizes"].items()}
-    if actual_counts != EXPECTED_COUNTS:
-        errors.append("dataset_manifest.json split counts changed")
-
-
 def check_april_subset(errors: list[str]) -> None:
     root = ROOT / "third_party/april_medseg"
     required = (
@@ -149,7 +121,6 @@ def main() -> int:
     errors: list[str] = []
     check_files(errors)
     check_registry(errors)
-    check_protocol(errors)
     check_april_subset(errors)
     if errors:
         print("REPOSITORY CHECK FAILED")

@@ -35,6 +35,3 @@ The interactive trainer accepts `--eval-only --resume` for its own delta
 checkpoint format. Official-trainer checkpoints use
 `evaluation/foundation/evaluate_sam3_official.py`. These checkpoint formats are
 distinct; select the evaluator matching the checkpoint producer.
-For five-image inference, follow the
-[evaluation guide](../../../evaluation/README.md) with `--model sam3` and set
-the `sam3` interpreter and source path in the runtime configuration.

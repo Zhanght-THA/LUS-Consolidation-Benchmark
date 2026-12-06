@@ -67,7 +67,7 @@ python tools/evaluate.py --model segformer_b2 --size 512 -- \
   --output-dir ./outputs/evaluation/segformer_512
 ```
 
-See the [evaluation guide](evaluation/README.md) for other models and sample inference commands.
+See the [evaluation guide](evaluation/README.md) for full-test evaluation commands for other models.
 
 ## Weights
 

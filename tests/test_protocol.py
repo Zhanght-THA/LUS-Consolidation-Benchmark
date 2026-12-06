@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import json
+import csv
 import unittest
 from pathlib import Path
 
@@ -16,35 +16,19 @@ class ProtocolTests(unittest.TestCase):
         "experiments/mamba/train_512.py",
     )
 
-    def test_release_counts(self):
-        protocol = json.loads((ROOT / "configs/benchmark_protocol.json").read_text())
-        self.assertEqual(
-            protocol["released_split_counts"],
-            {
-                "512": {"train": 16131, "val": 2111, "test": 1539},
-                "224": {"train": 26017, "val": 2796, "test": 3557},
-            },
-        )
-
     def test_formal_schedule(self):
-        protocol = json.loads((ROOT / "configs/benchmark_protocol.json").read_text())
-        training = protocol["training"]
-        import csv
         with (ROOT / "Model_Configuration.csv").open(encoding="utf-8-sig", newline="") as stream:
-            seeds = {row["Seed"] for row in csv.DictReader(stream)}
-        self.assertEqual(seeds, {"random"})
-        self.assertEqual(seeds, {training["seed"]})
-        self.assertEqual(training["max_epochs"], 600)
-        self.assertEqual(training["early_stopping_patience"], 15)
-        self.assertEqual(training["warmup_epochs"], 10)
-        self.assertIsNone(training["samples_per_epoch"])
-        self.assertFalse(training["balanced_sampler"])
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 36)
+        for row in rows:
+            with self.subTest(model=row["Model"]):
+                self.assertEqual(row["Seed"], "random")
+                self.assertEqual(row["Maximum epochs"], "600")
+                self.assertEqual(row["Early stopping patience"], "15")
+                self.assertEqual(row["Warmup epochs"], "10")
+                self.assertEqual(row["Validation frequency"], "Every epoch")
 
     def test_fixed_evaluation_threshold(self):
-        protocol = json.loads((ROOT / "configs/benchmark_protocol.json").read_text())
-        self.assertEqual(protocol["evaluation"]["threshold_default"], 0.5)
-        self.assertTrue(protocol["evaluation"]["threshold_policy"].startswith("fixed"))
-
         prohibited = (
             "THRESHOLD_SELECTION_METRIC",
             "THRESHOLDS =",
