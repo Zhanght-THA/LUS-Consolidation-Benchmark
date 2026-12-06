@@ -14,8 +14,7 @@ On 2026-12-05, the original workstation's VS Code local history yielded:
   consolidation fine-tuning entry, initialized from the joint checkpoints.
 
 Files in `historical/` preserve the recovered training logic. The 224 snapshot
-has workstation paths redacted; its original and released hashes are both recorded. Snapshot identifiers,
-editor timestamps and SHA-256 hashes are in `historical/provenance.json`.
+has workstation paths redacted. Snapshot identifiers and editor timestamps are in `historical/provenance.json`.
 Editor timestamps are not training timestamps. These sources establish the
 available training code, **not which exact snapshot produced a particular
 checkpoint**. Original execution logs and checkpoint identity remain unverified.

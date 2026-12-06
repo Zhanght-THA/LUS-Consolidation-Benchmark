@@ -1,6 +1,0 @@
-numpy
-Pillow
-scipy
-tqdm
-torch
-torchvision

@@ -48,7 +48,7 @@ try:
 except ImportError as exc:
     raise SystemExit(
         "USFM dependencies are unavailable. Configure the pinned usfm and "
-        "usfm_mmseg sources and its Python environment; see docs/ENVIRONMENTS.md."
+        "usfm_mmseg sources and its Python environment; see configs/software_environments.json."
     ) from exc
 
 

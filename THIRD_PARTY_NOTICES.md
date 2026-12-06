@@ -12,7 +12,6 @@ applicable permissions.
 - Upstream: https://github.com/juntaoJianggavin/APRIL-MedSeg
 - License: Apache License 2.0
 - Distribution: minimal source subset under `third_party/april_medseg`
-- Source identity: file hashes in `third_party/april_medseg/SOURCE_SHA256SUMS.txt`; upstream commit unavailable
 
 The subset contains the original implementations and transitive dependencies
 needed by the 17 APRIL-backed LUSBench architectures. Package initializers and

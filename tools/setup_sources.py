@@ -36,7 +36,7 @@ def main():
     parser.add_argument('--root', type=Path, default=ROOT / '.external')
     args = parser.parse_args()
     args.root.mkdir(parents=True, exist_ok=True)
-    sources = json.loads((ROOT / 'configs/external_sources.json').read_text())
+    sources = json.loads((ROOT / 'configs/software_environments.json').read_text())['external_sources']
     for index, (name, spec) in enumerate(sources.items(), 1):
         target = args.root / name
         print(f'[{index}/{len(sources)}] {name}: {spec["commit"]}', flush=True)

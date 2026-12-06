@@ -1,167 +1,78 @@
 # LUS Consolidation Segmentation Benchmark
 
-Training and evaluation code for pulmonary-consolidation segmentation in lung
-ultrasound images. The benchmark includes 36 models on 512 x 512 images and
-224 x 224 patches, covering CNN, Transformer, Mamba, RWKV, foundation-model,
-YOLO and other architectures.
+Training and evaluation code for pulmonary-consolidation segmentation in lung ultrasound images. The benchmark includes 36 models on 512 x 512 images and 224 x 224 patches, covering CNN, Transformer, Mamba, RWKV, foundation-model, YOLO and other architectures.
 
 ## Installation
 
+The benchmark experiments used Linux and an NVIDIA GPU. Install only the profile for your model. The commands below use a Linux shell (native Linux or Ubuntu under WSL2), Conda and Git. Profiles that compile CUDA operators also require the matching CUDA toolkit and a C++ compiler.
+
 ```bash
-git clone https://github.com/THA-NJU/LUS-Consolidation-Benchmark.git
+git clone https://github.com/Zhanght-THA/LUS-Consolidation-Benchmark.git
 cd LUS-Consolidation-Benchmark
+python tools/install_profile.py base
+conda activate "$PWD/.venvs/base"
 ```
 
-Create the environment for your chosen model using the
-[environment guide](docs/ENVIRONMENTS.md). Model families use separate Python
-environments. In a Python 3.10+ environment, install the repository package and
-fetch the external sources:
+Replace `base` in both commands with the profile for your model. Add `--plan` to the installer command to preview all installation steps.
 
-```bash
-python -m pip install -e .
-python tools/setup_sources.py
-```
+| Profile | Models | Python | PyTorch |
+|---|---|---|---|
+| base | General CNN and Transformer models, SegFormer, YOLO, S2DENet, SAM2, MedSAM and SAMUS | 3.10.20 | 2.5.1+cu124 |
+| ssm | Mamba and RWKV | 3.11.15 | 2.5.1+cu121 |
+| usfm | USFM | 3.9.25 | 2.4.1+cu118 |
+| sam3 | SAM3 | 3.12.13 | 2.10.0+cu128 |
 
-The package installs shared utilities; model frameworks require the additional
-dependencies listed in the environment guide. APRIL model implementations are
-included under `third_party/april_medseg`. External source revisions are specified
-in [configs/external_sources.json](configs/external_sources.json).
+The installer reads the Python and package versions, external source revisions and build steps from [software_environments.json](configs/software_environments.json).
+
+When running MedSAM or SAMUS from the checkout root, pass `--medsam-source-dir .external/medsam` or `--samus-source-dir .external/samus` respectively.
 
 ## Dataset
 
-Images are extracted from patient videos. The 224 track comprises sliding crops
-of the 512 images and is repartitioned by patient after cropping. Training,
-validation and test patients are disjoint within each track; corresponding
-partitions differ across tracks.
+Images are extracted from patient videos. Training, validation and test patients are disjoint within each track.
 
 | Track | Training images | Validation images | Test images | Total |
 |---:|---:|---:|---:|---:|
 | 512 | 16,131 | 2,111 | 1,539 | 19,781 |
 | 224 | 26,017 | 2,796 | 3,557 | 32,370 |
 
-Each track contains 91 training, 12 validation and 11 test patients. Two
-physicians annotate independently. If their Dice exceeds 0.93, the union of
-their masks is used; otherwise a third physician supplies the reference mask.
+Each track contains 91 training, 12 validation and 11 test patients. Two physicians annotate independently. If their Dice exceeds 0.95, the union of their masks is used; otherwise a third physician supplies the reference mask.
 
-Arrange each track as follows, with matching image and mask stems:
-
-```text
-Size_512/                 # or Size_224/
-  train/images/
-  train/masks/
-  val/images/
-  val/masks/
-  test/images/
-  test/masks/
-```
-
-Ground-truth PNG masks use 0 for background and 1 for consolidation. Validate both tracks before training or evaluation with `python data/validate_release.py /path/to/Audit_data`. Dataset access will be
-provided after paper acceptance.
+Dataset is available at https://doi.org/10.5281/zenodo.24386012 soon once the paper is accepted.
 
 ## Training
 
-### After review
+Activate the model's environment and run the commands from the repository root. Use `python tools/train.py --list` to find model identifiers and supported image sizes.
 
-All released default training routes use the fixed selected dataset: natural
-full traversal, training-only shuffle, no class-balanced replacement sampling,
-no secondary mask-area/empty-mask/edge-touching selection and no dropped tail.
-The 224 track uses the already selected positive-patch dataset. Corrupt or
-unpaired files still raise errors. See [dataset membership](docs/DATA_MEMBERSHIP.md).
-Historical source archives and published results retain their original provenance;
-this release does not claim that historical runs used the revised policy.
-
-FPN-ResNet34 and DeepLabV3+-ResNet34 now have a
-[random-initialized binary CNN training route](experiments/legacy_resnet/BINARY_PROTOCOL.md)
-using the U-Net training protocol. New runs are distinct from the
-[recovered historical three-class training](experiments/legacy_resnet/README.md)
-and its existing results. No new formal results are claimed.
-
-List model identifiers and available training entry points:
+To train SegFormer-B2 on the 512 track, set `--data-root` to the dataset directory and `--base-model` to your local SegFormer-B2 initialization directory.
 
 ```bash
-python tools/train.py --list
-```
-
-Activate the model's environment before training. For example:
-
-```bash
-python tools/train.py \
-  --model pvtb2_emcad --size 512 \
-  --data-root /path/to/Size_512 \
-  --output-dir ./outputs/training
-```
-
-Pass model-specific options after `--`. For SegFormer, supply an initialization
-model directory as needed:
-
-```bash
-python tools/train.py \
-  --model segformer_b2 --size 224 \
-  --data-root /path/to/Size_224 \
-  --output-dir ./outputs/training -- \
+python tools/train.py --model segformer_b2 --size 512 \
+  --data-root /path/to/Size_512 --output-dir ./outputs/training -- \
   --base-model /path/to/segformer-b2
 ```
 
-The common training configuration uses at most 600 epochs, 10 warmup epochs,
-validation every epoch, patience of 15 epochs without Dice improvement, and
-a default learning rate of `1e-4`. Model selection uses the highest validation
-per-image mean Dice. See [configs/benchmark_protocol.json](configs/benchmark_protocol.json)
-for the shared settings and [SAM3 instructions](experiments/foundation/sam3/README.md)
-for SAM3 source and checkpoint requirements.
-
-The ResNet34 transfer models and USFM at 512 have evaluation entry points only.
-USFM at 224 uses transfer training. The SAM3 training entry point uses interactive
-prompts; checkpoint formats must match the selected training or evaluation backend.
+For the 224 track, use `--size 224` and `--data-root /path/to/Size_224`.
 
 ## Evaluation
 
-Use the [evaluation guide](evaluation/README.md) for full-split evaluation and
-five-image inference. The latter supports all 36 models on either track and
-saves predicted masks for the same five patients within a track.
-
-For full-test SegFormer evaluation:
+To evaluate the trained model on the 512 test split, set `--checkpoint` to the `best_segformer_b2_512.pt` file saved during training.
 
 ```bash
 python tools/evaluate.py --model segformer_b2 --size 512 -- \
-  --checkpoint /path/to/best.pt --size 512 \
+  --checkpoint /path/to/best_segformer_b2_512.pt --size 512 \
   --base-model ./configs/segformer-b2 --local-files-only \
-  --data-root /path/to/Size_512 \
-  --output-dir ./outputs/evaluation/segformer_512 \
-  --splits test --labels 1
+  --data-root /path/to/Size_512 --splits test --labels 1 \
+  --output-dir ./outputs/evaluation/segformer_512
 ```
 
-Metrics include Dice, IoU, precision, recall, HD, HD95 and connected-component
-differences. Binary probability outputs use a fixed threshold of 0.5. For a
-nonempty reference and an empty prediction, HD and HD95 equal the track side
-length (512 or 224 pixels) and contribute to the per-image mean and population
-standard deviation. Other distances are not clipped. Empty-reference cases are
-excluded from foreground segmentation aggregates.
+See the [evaluation guide](evaluation/README.md) for other models and sample inference commands.
 
 ## Weights
 
-Weights are distributed separately from this code repository. Place checkpoints
-under `Pth/<family>/<224,512>/<model>/`, preserving the model folder names and
-checkpoint filenames. The evaluation guide describes how to supply this root.
+Weights are distributed separately from this code repository. Place checkpoints under `Pth/<family>/<224,512>/<model>/`, preserving the model folder names and checkpoint filenames. The evaluation guide describes how to supply this root.
 
 ## License
 
-Except for separately licensed third-party material, repository-authored code
-and documentation are provided under the
-[PolyForm Noncommercial License 1.0.0](LICENSE).
+Except for separately licensed third-party material, repository-authored code and documentation are provided under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
-The license permits noncommercial use, modification and redistribution. It also
-expressly permits use by the organizations listed in its Noncommercial
-Organizations section, including educational institutions and public research
-organizations, regardless of their funding source or funding obligations.
-Redistributions must include the license text or its URL and the `Required Notice:`
-lines in [NOTICE](NOTICE). The full license text governs these permissions.
-
-Commercial uses outside the license's permitted purposes require separate prior
-written permission from the relevant rights holders. Contact the repository
-maintainers through GitHub to discuss a licensing request.
-
-Third-party code retains its own licenses; this license does not replace or
-restrict rights granted by those licensors. See
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Model weights and datasets are
-licensed separately under their accompanying terms. The code license does not
-automatically grant rights to those assets.
+Third-party code retains its own licenses; this license does not replace or restrict rights granted by those licensors. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Model weights and datasets are licensed separately under their accompanying terms.

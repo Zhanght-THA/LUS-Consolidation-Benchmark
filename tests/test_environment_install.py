@@ -12,7 +12,7 @@ class ManualEnvironmentTests(unittest.TestCase):
             '--interpreters', 'nonexistent-file.json'], capture_output=True, text=True, timeout=20)
         self.assertEqual(result.returncode, 2)
         self.assertIn('No packages were installed or changed', result.stdout)
-        self.assertIn('docs/ENVIRONMENTS.md', result.stdout.replace(chr(92), '/'))
+        self.assertIn('configs/software_environments.json', result.stdout.replace(chr(92), '/'))
         self.assertNotIn('Traceback', result.stderr)
 
 

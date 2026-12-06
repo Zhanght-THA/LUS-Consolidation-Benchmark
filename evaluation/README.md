@@ -1,7 +1,7 @@
 # Evaluation
 
 Run commands from the repository root after following the
-[environment guide](../docs/ENVIRONMENTS.md). Supply the dataset and weights
+[environment manifest](../configs/software_environments.json). Supply the dataset and weights
 as local paths. Each track uses its own test partition.
 
 ## Five-image inference

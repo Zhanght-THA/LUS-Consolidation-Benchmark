@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Regenerate route coverage and the APRIL source SHA-256 manifest."""
+"""Regenerate route coverage."""
 
 from __future__ import annotations
 
 import csv
-import hashlib
 import sys
 from pathlib import Path
 
@@ -48,27 +47,9 @@ def write_coverage() -> None:
             writer.writerow(row)
 
 
-def write_april_manifest() -> None:
-    root = ROOT / "third_party" / "april_medseg"
-    manifest = root / "SOURCE_SHA256SUMS.txt"
-    paths = sorted(
-        path for path in root.rglob("*")
-        if path.is_file()
-        and path != manifest
-        and "__pycache__" not in path.parts
-        and path.suffix != ".pyc"
-    )
-    lines = [
-        f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {path.relative_to(root).as_posix()}"
-        for path in paths
-    ]
-    manifest.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def main() -> int:
     write_coverage()
-    write_april_manifest()
-    print(f"coverage_routes={len(ROUTES)} manifest_written=1")
+    print(f"coverage_routes={len(ROUTES)}")
     return 0
 
 

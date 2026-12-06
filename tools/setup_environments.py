@@ -7,10 +7,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def main():
     print('No packages were installed or changed.')
-    print('Create separate model-family environments following: ' + str(ROOT / 'docs/ENVIRONMENTS.md'))
+    print('Create separate model-family environments following: ' + str(ROOT / 'configs/software_environments.json'))
     print('Map existing Python executables in configs/runtime.local.json.')
-    print('observed_runtime_versions.json is an inventory, not an installable lock file.')
-    print('Run tools/run_release_checks.py with --runtime-config after manual setup.')
+    print('Install the selected profile with python tools/install_profile.py PROFILE.')
+    print('Run tools/run_release_checks.py with --runtime-config after installation.')
     # Stop legacy automatic launchers before they use a partially built environment.
     return 2
 

@@ -3,8 +3,8 @@
     "base": "../.venvs/base/bin/python",
     "ssm": "../.venvs/ssm/bin/python",
     "usfm": "../.venvs/usfm/bin/python",
-    "sam": "../.venvs/sam/bin/python",
-    "samus": "../.venvs/samus/bin/python",
+    "sam": "../.venvs/base/bin/python",
+    "samus": "../.venvs/base/bin/python",
     "sam3": "../.venvs/sam3/bin/python"
   },
   "sources": {

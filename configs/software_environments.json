@@ -1,0 +1,166 @@
+{
+  "platform": "Linux with NVIDIA GPU, compatible driver, Git and Conda. Building CUDA extensions also requires a compatible CUDA toolkit, nvcc and C++ compiler.",
+  "usage": "From the checkout root: python tools/install_profile.py base (or ssm, usfm, sam3). Add --plan to print commands. Activate the printed environment before training.",
+  "external_sources": {
+    "usfm": {
+      "url": "https://github.com/openmedlab/USFM.git",
+      "commit": "960a1e1d30b9490e53e6e7cf1b4dd24425fffc67"
+    },
+    "s2denet": {
+      "url": "https://github.com/PXinTao/S2DENet.git",
+      "commit": "40a3c156db6a1a5578e5898db4d2e9f993b49001"
+    },
+    "samus": {
+      "url": "https://github.com/xianlin7/SAMUS.git",
+      "commit": "030ed07cebe44bd40a00e97c9044660b7dc12523"
+    },
+    "medsam": {
+      "url": "https://github.com/bowang-lab/MedSAM.git",
+      "commit": "d71e8a1a99ad751840a22a7fa3ecfb4166fb1488"
+    },
+    "sam2": {
+      "url": "https://github.com/facebookresearch/sam2.git",
+      "commit": "2b90b9f5ceec907a1c18123530e92e794ad901a4"
+    },
+    "sam3": {
+      "url": "https://github.com/facebookresearch/sam3.git",
+      "commit": "46957e47805eaa273f4aa7bbbd25a88bca9108ce"
+    },
+    "usfm_mmseg": {
+      "url": "https://github.com/George-Jiao/mmsegmentation.git",
+      "commit": "3168c5ef68ad0b796df4f1ce56dd286c3741f4ad"
+    }
+  },
+  "profiles": {
+    "base": {
+      "models": "CNN, general Transformer, SegFormer, YOLO, S2DENet and other general models, SAM2, MedSAM and SAMUS",
+      "python": "3.10.20",
+      "torch": "2.5.1+cu124",
+      "torchvision": "0.20.1+cu124",
+      "packages": [
+        "numpy==1.26.4",
+        "pillow==11.3.0",
+        "scipy==1.13.1",
+        "tqdm==4.66.5",
+        "pandas==2.3.3",
+        "matplotlib==3.9.2",
+        "scikit-image==0.25.2",
+        "scikit-learn==1.7.2",
+        "timm==1.0.27",
+        "einops==0.8.1",
+        "monai==1.5.2",
+        "segmentation-models-pytorch==0.5.0",
+        "transformers==5.13.1",
+        "safetensors==0.8.0",
+        "ultralytics==8.4.92",
+        "pyyaml==6.0.3",
+        "opencv-python==4.11.0.86",
+        "hydra-core==1.3.2",
+        "iopath==0.1.10"
+      ],
+      "source_dirs": [
+        "s2denet",
+        "medsam",
+        "sam2",
+        "samus"
+      ],
+      "additional_commands": [
+        "SAM2_BUILD_CUDA=0 python -m pip install --no-build-isolation -e .external/sam2"
+      ],
+      "install_checkout": true,
+      "conda_packages": [
+        "tk=8.6"
+      ]
+    },
+    "ssm": {
+      "models": "Mamba and RWKV",
+      "python": "3.11.15",
+      "torch": "2.5.1+cu121",
+      "torchvision": "0.20.1+cu121",
+      "packages": [
+        "numpy==2.4.4",
+        "pillow==12.2.0",
+        "scipy==1.17.1",
+        "tqdm==4.69.0",
+        "pandas",
+        "matplotlib==3.11.1",
+        "scikit-image",
+        "scikit-learn",
+        "timm==1.0.28",
+        "einops==0.8.2",
+        "monai==1.5.2",
+        "ninja==1.13.2",
+        "packaging==26.0",
+        "wheel==0.46.3",
+        "pyyaml==6.0.3",
+        "opencv-python-headless==4.10.0.84"
+      ],
+      "source_dirs": [],
+      "additional_commands": [
+        "python -m pip install --no-build-isolation mamba-ssm==2.2.4"
+      ],
+      "install_checkout": true
+    },
+    "usfm": {
+      "models": "USFM",
+      "python": "3.9.25",
+      "torch": "2.4.1+cu118",
+      "torchvision": "0.19.1+cu118",
+      "packages": [
+        "numpy==2.0.2",
+        "pillow==11.3.0",
+        "scipy==1.13.1",
+        "tqdm==4.67.3",
+        "pandas==2.3.3",
+        "matplotlib==3.9.4",
+        "scikit-image",
+        "scikit-learn==1.6.1",
+        "timm==1.0.27",
+        "einops",
+        "mmengine==0.10.7",
+        "packaging==26.2",
+        "ninja",
+        "wheel==0.45.1",
+        "yapf==0.43.0",
+        "addict==2.4.0",
+        "transformers==4.57.6",
+        "opencv-python-headless==4.13.0.92"
+      ],
+      "source_dirs": [
+        "usfm",
+        "usfm_mmseg"
+      ],
+      "additional_commands": [
+        "MMCV_WITH_OPS=1 python -m pip install --no-build-isolation mmcv==2.2.0"
+      ],
+      "install_checkout": false
+    },
+    "sam3": {
+      "models": "SAM3",
+      "python": "3.12.13",
+      "torch": "2.10.0+cu128",
+      "torchvision": "0.25.0+cu128",
+      "packages": [
+        "numpy==2.5.1",
+        "pillow==12.2.0",
+        "scipy==1.18.0",
+        "tqdm==4.70.0",
+        "pandas==3.0.5",
+        "matplotlib==3.11.1",
+        "scikit-image==0.26.0",
+        "scikit-learn",
+        "einops==0.8.2",
+        "timm==1.0.28",
+        "opencv-python-headless==5.0.0.93"
+      ],
+      "source_dirs": [
+        "sam3"
+      ],
+      "additional_commands": [
+        "python -m pip install -e .external/sam3"
+      ],
+      "install_checkout": true
+    }
+  }
+
+}

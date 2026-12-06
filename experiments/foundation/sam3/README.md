@@ -1,7 +1,7 @@
 # SAM3
 
 Use the SAM3 environment described in the
-[environment guide](../../../docs/ENVIRONMENTS.md). Obtain the official SAM3
+[environment manifest](../../../configs/software_environments.json). Obtain the official SAM3
 source at commit `46957e47805eaa273f4aa7bbbd25a88bca9108ce` and the standard
 `sam3.pt` initialization checkpoint under the upstream SAM License.
 

@@ -1,7 +1,6 @@
 [
   {
     "file": "ablation.py",
-    "sha256": "803e4ea998a11bc83db023c57b054605d25d5eb9bddd05dff60e391d9ff92f59",
     "original_resource": "file://$HOME/ML/ablation.py",
     "vscode_history_snapshot": "-32b5df14/ChyH.py",
     "vscode_entry": {
@@ -13,7 +12,6 @@
   },
   {
     "file": "ablation_earlier.py",
-    "sha256": "10e16bbc778d3f1c4a07b7d4c3dd7503444ed37548f7802cfab823c4182f432a",
     "original_resource": "file://$HOME/ML/ablation.py",
     "vscode_history_snapshot": "-32b5df14/Dydo.py",
     "vscode_entry": {
@@ -25,7 +23,6 @@
   },
   {
     "file": "train_legacy_resnet_transfer_224.py",
-    "sha256": "9b4376fee8316a5d76569d164098051e64a3ffd39638cf8dc323444cf1d56919",
     "original_resource": "file://$HOME/ML/train_legacy_resnet_transfer_224.py",
     "vscode_history_snapshot": "-3aeae80d/i0tX.py",
     "vscode_entry": {
@@ -34,12 +31,10 @@
     },
     "recovered_on": "2026-12-05",
     "evidence_limit": "Recovered source; not a training-run log or proof of checkpoint identity.",
-    "original_sha256": "2fa1b85514d52ebdb9bd0f5159c34b842af14101a1ee88f083c5abfbe2b5ad11",
-    "release_edit": "Only workstation absolute paths redacted to ./historical_workstation/; original source digest preserved as original_sha256. Training logic unchanged."
+    "release_edit": "Workstation absolute paths redacted; training logic unchanged."
   },
   {
     "file": "ablation_old.py",
-    "sha256": "0f9260475c4a7c95731ffcfece90cf0cc87ddf07fb2e10a2d38c941c9748b033",
     "original_resource": "file://$HOME/ML/ablation_old.py",
     "vscode_history_snapshot": "60b4804/QtNI.py",
     "vscode_entry": {
@@ -51,7 +46,6 @@
   },
   {
     "file": "ablation_main.py",
-    "sha256": "e90eba56b2b1fc4d34e392f89c7c1a567611e308b31118ae384d97620edd4e9d",
     "original_resource": "file://$HOME/ML/ablation_main.py",
     "vscode_history_snapshot": "3f2e880a/n1uI.py",
     "vscode_entry": {
