@@ -33,7 +33,7 @@ Training:
   shuffle=True, no replacement sampler, no positive/negative balancing
   CE + Dice loss (0.4 / 0.6), foreground CE weight=5
   effective batch size=4 by default (batch=1, grad_accum=4)
-  fixed seed=42
+  random seed by default
 
 Families:
   MONAI:

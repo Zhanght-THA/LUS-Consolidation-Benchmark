@@ -10,7 +10,7 @@
     "validation_interval": 1,
     "warmup_epochs": 10,
     "samples_per_epoch": null,
-    "seed": 42,
+    "seed": "random",
     "learning_rate_default": 0.0001,
     "balanced_sampler": false
   },

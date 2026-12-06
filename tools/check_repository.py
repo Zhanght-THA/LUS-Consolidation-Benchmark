@@ -32,7 +32,7 @@ EXPECTED_PROTOCOL = {
     "validation_interval": 1,
     "warmup_epochs": 10,
     "samples_per_epoch": None,
-    "seed": 42,
+    "seed": "random",
     "balanced_sampler": False,
 }
 
@@ -81,6 +81,8 @@ def check_files(errors: list[str]) -> None:
         # License copies are intentional because each third-party subtree must
         # remain redistributable on its own.
         if all(path.name == "LICENSE" for path in paths):
+            continue
+        if set(paths) == {Path("Model_Configuration.csv"), Path("Supplement/Model_Configuration.csv")}:
             continue
         errors.append("duplicate file bytes: " + ", ".join(map(str, paths)))
 

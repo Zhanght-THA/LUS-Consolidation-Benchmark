@@ -19,6 +19,7 @@ def main() -> int:
     parser.add_argument("--run-mode", choices=("smoke", "formal"), required=True)
     parser.add_argument("--base-model", type=Path, default=None)
     parser.add_argument("--model-weights", type=Path, default=None)
+    parser.add_argument("--seed", type=int, help="Use a specific seed to reproduce a run.")
     args = parser.parse_args()
 
     spec = importlib.util.spec_from_file_location("_lusbench_native_training", args.script)
@@ -29,6 +30,8 @@ def main() -> int:
     sys.path.insert(0, str(args.script.resolve().parent))
     spec.loader.exec_module(module)
 
+    if args.seed is not None:
+        module.SEED = args.seed
     module.DATA_ROOT = args.data_root.expanduser().resolve()
     module.OUTPUT_ROOT = args.output_dir.expanduser().resolve()
     if args.run_mode == "smoke":

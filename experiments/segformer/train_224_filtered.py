@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """FINAL_PROTOCOL_V2 — corrected Size-224 benchmark training script.
 
-Protocol identity: epochs=600, patience=15, warmup=10, seed=42,
+Protocol identity: epochs=600, patience=15, warmup=10, random seed per run,
 effective batch=16, learning rate=1e-4, fixed inference threshold=0.5,
 and checkpoint selection by native-224 validation Mean Dice.
 """

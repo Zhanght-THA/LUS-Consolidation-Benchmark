@@ -15,7 +15,7 @@ Thus loss, preprocessing, augmentation, optimizer, scheduling, checkpoint select
 and final validation-best test evaluation use the same code as U-Net.
 
 Defaults: batch 4 x accumulation 1; AdamW LR/weight decay 1e-4; BF16;
-gradient clip .5; 600 epochs, warmup 10, patience 15, seed 42;
+gradient clip .5; 600 epochs, warmup 10, patience 15, random seed per run;
 0.4 weighted CE (foreground weight 5) + 0.6 Dice;
 fixed threshold .5, per-image validation mean Dice, min improvement 1e-4;
 full traversal with shuffle, no balancing; fixed /255 scaling without per-image

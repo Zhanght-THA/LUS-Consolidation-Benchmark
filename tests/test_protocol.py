@@ -29,6 +29,11 @@ class ProtocolTests(unittest.TestCase):
     def test_formal_schedule(self):
         protocol = json.loads((ROOT / "configs/benchmark_protocol.json").read_text())
         training = protocol["training"]
+        import csv
+        with (ROOT / "Model_Configuration.csv").open(encoding="utf-8-sig", newline="") as stream:
+            seeds = {row["Seed"] for row in csv.DictReader(stream)}
+        self.assertEqual(seeds, {"random"})
+        self.assertEqual(seeds, {training["seed"]})
         self.assertEqual(training["max_epochs"], 600)
         self.assertEqual(training["early_stopping_patience"], 15)
         self.assertEqual(training["warmup_epochs"], 10)
