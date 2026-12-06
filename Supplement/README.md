@@ -1,6 +1,6 @@
 # Supplementary material
 
-1. [Training configurations for all 36 models](MODEL_COVERAGE.csv)
+1. [Training configurations for all 36 models](Model_Configuration.csv)
 2. [Lesion detection, average precision and FROC sensitivity](R1_lesion_metrics.csv)
 
 The lesion results extend Appendix B to three strict mask IoU thresholds (IoU > 0.20, > 0.30 and > 0.50). Each row represents one model, test track and threshold. The 512 × 512 track contains 1,539 full images with 1,642 reference lesions. The 224 × 224 track contains 3,557 patches with 3,650 reference lesions. The tracks use separate patient partitions.

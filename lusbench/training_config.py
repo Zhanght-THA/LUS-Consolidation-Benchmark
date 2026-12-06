@@ -2,7 +2,7 @@
 import csv
 from pathlib import Path
 
-COVERAGE = Path(__file__).resolve().parents[1] / "MODEL_COVERAGE.csv"
+COVERAGE = Path(__file__).resolve().parents[1] / "Model_Configuration.csv"
 
 
 def read_models():
@@ -10,7 +10,7 @@ def read_models():
         records = list(csv.DictReader(stream))
     indexed = {row["Model"]: row for row in records}
     if len(indexed) != len(records):
-        raise ValueError("Duplicate model names in MODEL_COVERAGE.csv")
+        raise ValueError("Duplicate model names in Model_Configuration.csv")
     return indexed
 
 
