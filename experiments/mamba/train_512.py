@@ -8,9 +8,8 @@ It does not modify the original train.py/test.py.
 
 Workflow:
   1. Edit the USER SETTINGS section below.
-  2. Run check_consolidation_size512.py first.
-  3. Keep RUN_MODE='smoke' for a short pipeline test.
-  4. Change RUN_MODE='formal' and run this file again.
+  2. Keep RUN_MODE='smoke' for a short pipeline test.
+  3. Change RUN_MODE='formal' and run this file again.
 
 Outputs per architecture:
   best_model.pth, last_model.pth, history.csv,

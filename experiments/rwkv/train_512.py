@@ -641,10 +641,7 @@ def require_wkv_cuda(model_name: str) -> None:
     )
 
     if CUDA_HOME is None or shutil.which("nvcc") is None:
-        raise RuntimeError(
-            "RWKV requires a local CUDA toolkit/NVCC. "
-            "Run check_rwkv_bench_env_v1.py first."
-        )
+        raise RuntimeError("RWKV requires a local CUDA toolkit/NVCC.")
     t_max = int(MODEL_SPECS[model_name]["kernel_tmax"])
     print(f"Loading WKV CUDA kernel (Tmax={t_max}) ...")
     op = load_wkv_cuda(t_max=t_max, force=True, verbose=True)
