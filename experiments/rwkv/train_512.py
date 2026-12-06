@@ -18,6 +18,7 @@ skipped.
 
 from __future__ import annotations
 
+import secrets
 import argparse
 import csv
 import gc
@@ -162,7 +163,7 @@ def parse_args() -> argparse.Namespace:
         default="bf16",
     )
     parser.add_argument("--num-workers", type=int, default=4)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
     parser.add_argument("--min-foreground-pixels", type=int, choices=(0,), default=0)
     parser.add_argument("--max-train-samples", type=int, default=None)
     parser.add_argument("--max-val-samples", type=int, default=None)
@@ -349,24 +350,6 @@ class ConsolidationDataset(Dataset):
                 fill=0,
             )
 
-        if random.random() < 0.35:
-            image = ImageEnhance.Brightness(image).enhance(
-                random.uniform(0.90, 1.10)
-            )
-            image = ImageEnhance.Contrast(image).enhance(
-                random.uniform(0.90, 1.10)
-            )
-            gamma = random.uniform(0.85, 1.20)
-            array = np.asarray(image, dtype=np.float32) / 255.0
-            array = np.power(np.clip(array, 0.0, 1.0), gamma)
-            image = Image.fromarray(
-                np.uint8(np.clip(array * 255.0, 0.0, 255.0)),
-                mode="L",
-            )
-        if random.random() < 0.10:
-            image = image.filter(
-                ImageFilter.GaussianBlur(radius=random.uniform(0.2, 1.0))
-            )
         return image, mask
 
     def __getitem__(self, index: int) -> dict[str, Any]:
@@ -385,11 +368,6 @@ class ConsolidationDataset(Dataset):
             image, mask = self.augment_pair(image, mask)
 
         image_array = np.asarray(image, dtype=np.float32) / 255.0
-        if self.augment and random.random() < 0.15:
-            noise = np.random.normal(
-                0.0, 0.02, image_array.shape
-            ).astype(np.float32)
-            image_array = image_array + noise
         image_array = np.clip(image_array, 0.0, 1.0)
         image_array = np.repeat(image_array[None, ...], 3, axis=0)
         mask_array = (np.asarray(mask) > 0).astype(np.int64)

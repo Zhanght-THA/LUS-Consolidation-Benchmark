@@ -28,6 +28,7 @@ represents 1e-12) rather than FP16.
 """
 from __future__ import annotations
 
+import secrets
 import argparse
 import csv
 import gc
@@ -39,6 +40,9 @@ import sys
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from lusbench.geometry import augment_pair
 from typing import Dict, List, Mapping, Sequence, Tuple
 
 import cv2
@@ -137,10 +141,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--threshold", type=float, default=0.5)
     parser.add_argument("--edge-loss-weight", type=float, default=0.2)
     parser.add_argument("--hflip-prob", type=float, default=0.5)
-    parser.add_argument("--image-mean", type=float, default=0.100638)
-    parser.add_argument("--image-std", type=float, default=0.145868)
+    parser.add_argument("--image-mean", type=float, default=0.0)
+    parser.add_argument("--image-std", type=float, default=1.0)
     parser.add_argument("--grad-clip", type=float, default=1.0)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
     parser.add_argument("--no-amp", action="store_true")
     parser.add_argument(
         "--resume", nargs="?", const="auto", default=None,
@@ -295,9 +299,8 @@ class ConsolidationDataset(Dataset):
         image, mask = read_gray(image_path), read_mask(mask_path)
         if image.shape != (self.size, self.size) or mask.shape != (self.size, self.size):
             raise ValueError(f"Shape mismatch at {image_path}: {image.shape}, {mask.shape}")
-        if self.training and random.random() < self.hflip_prob:
-            image = np.flip(image, axis=1)
-            mask = np.flip(mask, axis=1)
+        if self.training:
+            image, mask = augment_pair(image, mask, self.hflip_prob)
         image = np.ascontiguousarray(image, dtype=np.float32) / 255.0
         image = (image - self.image_mean) / self.image_std
         image = np.repeat(image[None, ...], 3, axis=0)
@@ -989,7 +992,7 @@ def main() -> None:
             model, loaders["val"], device, amp_enabled, amp_dtype,
             args.edge_loss_weight, args.threshold,
         )
-        improved = val_stats["dice_mean"] > best_dice + 1e-12
+        improved = val_stats["dice_mean"] > best_dice + 1e-4
         if improved:
             best_dice = val_stats["dice_mean"]
             bad_epochs = 0

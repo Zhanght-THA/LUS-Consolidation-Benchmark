@@ -58,6 +58,7 @@ passes the requested model, track, dataset root, and run mode.
 
 from __future__ import annotations
 
+import secrets
 import argparse
 import csv
 import gc
@@ -105,13 +106,13 @@ AUG_AFFINE_P = 0.35
 AUG_MAX_ROTATE_DEG = 8.0
 AUG_MAX_TRANSLATE_FRACTION = 0.03
 AUG_SCALE_RANGE = (0.95, 1.05)
-AUG_INTENSITY_P = 0.35
+AUG_INTENSITY_P = 0.0
 AUG_GAMMA_RANGE = (0.85, 1.20)
 AUG_BRIGHTNESS_RANGE = (0.90, 1.10)
 AUG_CONTRAST_RANGE = (0.90, 1.10)
-AUG_NOISE_P = 0.15
+AUG_NOISE_P = 0.0
 AUG_NOISE_STD = 0.02
-AUG_BLUR_P = 0.10
+AUG_BLUR_P = 0.0
 
 EARLY_STOPPING_MIN_DELTA = 1e-4
 MAX_NONFINITE_BATCHES_PER_EPOCH = 2
@@ -325,7 +326,7 @@ def parse_args() -> argparse.Namespace:
         help="Override per-model default precision.",
     )
     parser.add_argument("--num-workers", type=int, default=4)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
     parser.add_argument("--max-train-samples", type=int, default=None)
     parser.add_argument("--max-val-samples", type=int, default=None)
     parser.add_argument("--max-test-samples", type=int, default=None)

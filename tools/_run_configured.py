@@ -37,6 +37,21 @@ def main() -> int:
     module.RUN_MODE = args.run_mode
     module.OUTPUT_ROOT = args.output_dir.resolve()
     module.PROJECT_ROOT = args.april_root.resolve()
+    if args.run_mode == "formal":
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from lusbench.registry import find_route
+        from lusbench.training_config import read_models, track_options
+        row = read_models()[find_route(args.model, args.size).display_name]
+        track = track_options(row, args.size)
+        settings = dict(batch_size=int(track["physical batch size"]),
+                        grad_accum=int(track["accumulation steps"]),
+                        lr=float(track["initial learning rate"]),
+                        grad_clip_norm=float(track["gradient clipping"]),
+                        amp_dtype=track["training precision"])
+        spec = module.MODEL_SPECS[args.model]
+        spec.update(settings)
+        if "override_by_size" in spec:
+            spec["override_by_size"].setdefault(args.size, {}).update(settings)
     if args.run_mode == "smoke":
         module.NUM_WORKERS = 0
         if args.model == 'pvtb2_emcad':

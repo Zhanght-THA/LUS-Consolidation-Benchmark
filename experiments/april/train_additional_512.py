@@ -18,6 +18,7 @@ Outputs per architecture:
 
 from __future__ import annotations
 
+import secrets
 import csv
 import gc
 import json
@@ -68,7 +69,7 @@ IMAGE_SIZE = 512
 NUM_CLASSES = 2  # 0 background, 1 consolidation
 IN_CHANNELS = 3  # grayscale is replicated to three channels
 PRETRAINED = False  # fair architecture comparison: train every model from scratch
-SEED = 42
+SEED = secrets.randbelow(2**31)
 DETERMINISTIC = False
 USE_AMP = True
 NUM_WORKERS = 4  # set 0 if Windows multiprocessing causes problems
@@ -96,13 +97,13 @@ AUG_AFFINE_P = 0.35
 AUG_MAX_ROTATE_DEG = 8.0
 AUG_MAX_TRANSLATE_FRACTION = 0.03
 AUG_SCALE_RANGE = (0.95, 1.05)
-AUG_INTENSITY_P = 0.35
+AUG_INTENSITY_P = 0.0
 AUG_GAMMA_RANGE = (0.85, 1.20)
 AUG_BRIGHTNESS_RANGE = (0.90, 1.10)
 AUG_CONTRAST_RANGE = (0.90, 1.10)
-AUG_NOISE_P = 0.15
+AUG_NOISE_P = 0.0
 AUG_NOISE_STD = 0.02
-AUG_BLUR_P = 0.10
+AUG_BLUR_P = 0.0
 
 # Validation/checkpoint policy.
 FIXED_VALIDATION_THRESHOLD = 0.50
@@ -680,8 +681,8 @@ def make_grad_scaler(enabled: bool):
         return torch.cuda.amp.GradScaler(enabled=enabled)
 
 
-def autocast_context(enabled: bool):
-    return torch.autocast(device_type="cuda", dtype=torch.float16, enabled=enabled)
+def autocast_context(enabled: bool, dtype):
+    return torch.autocast(device_type="cuda", dtype=dtype, enabled=enabled)
 
 
 def train_one_epoch(
@@ -693,6 +694,8 @@ def train_one_epoch(
     device: torch.device,
     epoch: int,
     grad_accum: int,
+    dtype: torch.dtype,
+    clip_norm: float,
 ) -> float:
     model.train()
     optimizer.zero_grad(set_to_none=True)
@@ -703,7 +706,7 @@ def train_one_epoch(
     for step, batch in enumerate(progress):
         images = batch["image"].to(device, non_blocking=True)
         labels = batch["label"].to(device, non_blocking=True)
-        with autocast_context(USE_AMP and device.type == "cuda"):
+        with autocast_context(USE_AMP and device.type == "cuda", dtype):
             logits = unwrap_primary_output(model(images))
             loss_full = criterion(logits, labels)
             loss = loss_full / grad_accum
@@ -712,7 +715,7 @@ def train_one_epoch(
         should_step = ((step + 1) % grad_accum == 0) or (step + 1 == len(loader))
         if should_step:
             scaler.unscale_(optimizer)
-            torch.nn.utils.clip_grad_norm_(model.parameters(), GRAD_CLIP_NORM)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), clip_norm)
             scaler.step(optimizer)
             scaler.update()
             optimizer.zero_grad(set_to_none=True)
@@ -730,6 +733,7 @@ def evaluate_single_threshold(
     loader: DataLoader,
     device: torch.device,
     threshold: float,
+    dtype: torch.dtype,
     store_cases: bool = False,
 ) -> Tuple[Dict[str, float | int], List[Dict[str, object]]]:
     model.eval()
@@ -737,7 +741,7 @@ def evaluate_single_threshold(
     for batch in tqdm(loader, desc=f"eval t={threshold:.2f}", leave=False, unit="batch"):
         images = batch["image"].to(device, non_blocking=True)
         target = batch["label"].to(device, non_blocking=True)
-        with autocast_context(USE_AMP and device.type == "cuda"):
+        with autocast_context(USE_AMP and device.type == "cuda", dtype):
             logits = unwrap_primary_output(model(images))
             probs = torch.softmax(logits.float(), dim=1)[:, 1]
         acc.update(
@@ -906,7 +910,9 @@ def train_and_evaluate_one(model_name: str, device: torch.device, preset: Dict[s
         epochs=int(preset["epochs"]),
         warmup_epochs=int(preset["warmup_epochs"]),
     )
-    scaler = make_grad_scaler(USE_AMP and device.type == "cuda")
+    dtype = torch.float16 if model_name == "rolling_unet" else torch.bfloat16
+    clip_norm = 1.0 if model_name == "rolling_unet" else 0.5
+    scaler = make_grad_scaler(USE_AMP and device.type == "cuda" and dtype == torch.float16)
 
     best_path = model_dir / "best_model.pth"
     last_path = model_dir / "last_model.pth"
@@ -945,6 +951,7 @@ def train_and_evaluate_one(model_name: str, device: torch.device, preset: Dict[s
             device,
             epoch,
             int(spec["grad_accum"]),
+            dtype, clip_norm,
         )
         scheduler.step()
 
@@ -968,6 +975,7 @@ def train_and_evaluate_one(model_name: str, device: torch.device, preset: Dict[s
                 val_loader,
                 device,
                 FIXED_VALIDATION_THRESHOLD,
+                dtype=dtype,
                 store_cases=False,
             )
             score = float(val_metrics[CHECKPOINT_SELECTION_METRIC])
@@ -1055,6 +1063,7 @@ def train_and_evaluate_one(model_name: str, device: torch.device, preset: Dict[s
         val_loader,
         device,
         FIXED_VALIDATION_THRESHOLD,
+        dtype=dtype,
         store_cases=False,
     )
 
@@ -1063,6 +1072,7 @@ def train_and_evaluate_one(model_name: str, device: torch.device, preset: Dict[s
         test_loader,
         device,
         FIXED_VALIDATION_THRESHOLD,
+        dtype=dtype,
         store_cases=True,
     )
     write_rows_csv(model_dir / "test_cases.csv", test_cases)

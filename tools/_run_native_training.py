@@ -43,7 +43,17 @@ def main() -> int:
         module.SMOKE_RANDOM_INIT = True
         module.SMOKE_CHECK = True
     else:
-        module.EPOCHS = 600
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from lusbench.training_config import read_models, track_options
+        display_name = "SegFormer-B2" if args.kind == "segformer" else "YOLO26s-sem"
+        row = read_models()[display_name]
+        track = track_options(row, args.size)
+        module.BATCH_SIZE = int(track["physical batch size"])
+        module.LEARNING_RATE = float(track["initial learning rate"])
+        module.WEIGHT_DECAY = float(row["Weight decay"])
+        if args.kind == "segformer":
+            module.GRAD_ACCUM_STEPS = int(track["accumulation steps"])
+        module.EPOCHS = int(row["Maximum epochs"])
         module.PATIENCE = 15
         module.WARMUP_EPOCHS = 10
         module.MAX_SAMPLES_PER_SPLIT = None

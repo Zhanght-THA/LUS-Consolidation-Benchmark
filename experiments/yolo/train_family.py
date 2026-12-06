@@ -27,6 +27,7 @@ is explicitly supplied.
 
 from __future__ import annotations
 
+import secrets
 import argparse
 import csv
 import gc
@@ -40,6 +41,9 @@ import warnings
 from copy import copy
 from datetime import datetime
 from pathlib import Path
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from typing import Dict, Iterable, List, Mapping, MutableMapping, Optional, Sequence, Tuple
 
 
@@ -125,7 +129,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--eval-batch-size", type=int, default=None)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--device", default="0")
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
     parser.add_argument("--instance-conf", type=float, default=0.25,
                         help="Fixed confidence for YOLO11 instance predictions in both val selection and final eval")
     parser.add_argument("--instance-iou", type=float, default=0.70,
@@ -456,7 +460,9 @@ def build_instance_trainer():
             stats["fitness"] = mean_dice
             return stats
 
-    class BenchmarkInstanceDiceTrainer(SegmentationTrainer):
+    from lusbench.yolo_protocol import BenchmarkTrainingMixin
+
+    class BenchmarkInstanceDiceTrainer(BenchmarkTrainingMixin, SegmentationTrainer):
         def get_validator(self):
             return BenchmarkInstanceDiceValidator(
                 self.test_loader, save_dir=self.save_dir,
@@ -516,7 +522,9 @@ def build_semantic_trainer():
             stats["fitness"] = mean_dice
             return stats
 
-    class BenchmarkSemanticDiceTrainer(SemanticSegmentationTrainer):
+    from lusbench.yolo_protocol import BenchmarkTrainingMixin
+
+    class BenchmarkSemanticDiceTrainer(BenchmarkTrainingMixin, SemanticSegmentationTrainer):
         def get_validator(self):
             return BenchmarkSemanticDiceValidator(
                 self.test_loader, save_dir=self.save_dir,
@@ -915,11 +923,11 @@ def main() -> None:
         # Seeded but fast, matching the other benchmark models; not bitwise deterministic.
         "deterministic": False,
         "rect": False, "multi_scale": 0.0, "cos_lr": True,
-        "hsv_h": 0.0, "hsv_s": 0.0, "hsv_v": 0.08,
-        "degrees": 0.0, "translate": 0.03, "scale": 0.08,
+        "hsv_h": 0.0, "hsv_s": 0.0, "hsv_v": 0.0,
+        "degrees": 8.0, "translate": 0.03, "scale": 0.05,
         "shear": 0.0, "perspective": 0.0,
         "flipud": 0.0, "fliplr": 0.50,
-        "mosaic": 0.0, "mixup": 0.0, "cutmix": 0.0,
+        "close_mosaic": 0, "mosaic": 0.0, "mixup": 0.0, "cutmix": 0.0,
         "plots": True, "verbose": True,
     }
     if task_kind == "instance":

@@ -21,6 +21,7 @@ benchmark scripts. It imports the official SAM2 package installed in the
 
 from __future__ import annotations
 
+import secrets
 import argparse
 import csv
 import json
@@ -122,7 +123,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--dice-weight", type=float, default=1.0)
     parser.add_argument("--iou-weight", type=float, default=0.1)
     parser.add_argument("--no-augment", action="store_true")
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
     parser.add_argument("--deterministic", action="store_true")
 
     # These limits are for the initial local smoke test only. Zero means all.
@@ -267,6 +268,8 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
             image = TF.hflip(image)
             mask = TF.hflip(mask)
 
+        if random.random() >= 0.35:
+            return image, mask
         angle = random.uniform(-8.0, 8.0)
         max_dx = round(0.03 * image.shape[-1])
         max_dy = round(0.03 * image.shape[-2])
@@ -294,10 +297,6 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
             fill=0.0,
         )
 
-        if random.random() < 0.3:
-            image = TF.adjust_brightness(image, random.uniform(0.85, 1.15))
-        if random.random() < 0.3:
-            image = TF.adjust_contrast(image, random.uniform(0.85, 1.15))
         return image.clamp_(0.0, 1.0), (mask > 0.5).float()
 
     def __getitem__(self, index: int) -> dict[str, Any]:
@@ -924,7 +923,7 @@ def main() -> None:
             model, val_loader, device, amp, args.threshold, "val", collect_cases=False
         )
 
-        improved = val_dice > best_val_dice
+        improved = val_dice > best_val_dice + 1e-4
         if improved:
             best_val_dice = val_dice
             patience_counter = 0

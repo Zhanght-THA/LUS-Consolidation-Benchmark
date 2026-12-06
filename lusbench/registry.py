@@ -153,12 +153,12 @@ ROUTES = [
                note="The training backend performs validation and test evaluation.")
         for size in (512, 224)
     ],
-    _route("usfm_transfer", "USFM transfer", "Foundation", 512, None, None,
-           "experiments/usfm/evaluate_zeroshot.py", status="evaluation_only",
-           note="Three-class adapted checkpoint evaluated using consolidation channel 2."),
-    _route("usfm_transfer", "USFM transfer", "Foundation", 224, "usfm224",
-           "experiments/usfm/train_transfer_224.py", "experiments/usfm/evaluate_zeroshot.py",
-           note="Transfer experiment; not trained from scratch."),
+    *[
+        _route("usfm_transfer", "USFM", "Foundation", size, "usfm_encoder",
+               "experiments/usfm/train_transfer_224.py", "experiments/usfm/evaluate_zeroshot.py",
+               note="Decoder training from the USFM foundation encoder; zero-shot evaluator is for historical checkpoints.")
+        for size in (512, 224)
+    ],
     *[
         _route(model, display, "CNN", size, "resnet_binary",
                "experiments/legacy_resnet/train_binary_scratch.py", None,

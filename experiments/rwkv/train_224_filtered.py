@@ -42,6 +42,7 @@ Examples:
 
 from __future__ import annotations
 
+import secrets
 import argparse
 import csv
 import gc
@@ -182,7 +183,7 @@ def parse_args() -> argparse.Namespace:
     )
 
     parser.add_argument("--num-workers", type=int, default=4)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
     parser.add_argument("--no-augment", action="store_true")
     parser.add_argument("--deterministic", action="store_true")
     parser.add_argument("--resume", action="store_true")
@@ -443,12 +444,6 @@ class Filtered224Dataset(Dataset):
         image_arr = np.asarray(image, dtype=np.float32) / 255.0
 
         # Match the Size_512 v3 noise augmentation.
-        if self.augment and random.random() < 0.15:
-            noise = np.random.normal(
-                0.0, 0.02, image_arr.shape
-            ).astype(np.float32)
-            image_arr = image_arr + noise
-
         image_arr = np.clip(image_arr, 0.0, 1.0)
         image_arr = np.repeat(image_arr[None, ...], 3, axis=0)
         target_arr = (np.asarray(mask) > 0).astype(np.int64)

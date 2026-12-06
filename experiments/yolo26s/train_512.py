@@ -10,6 +10,7 @@ This script has no positive oversampling or patch reconstruction.
 """
 from __future__ import annotations
 
+import secrets
 import gc
 import json
 import os
@@ -17,6 +18,9 @@ import shutil
 from copy import copy
 from datetime import datetime
 from pathlib import Path
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from typing import Dict, List, Sequence, Tuple
 
 # ----------------------------- CONFIG ---------------------------------
@@ -38,7 +42,7 @@ PATIENCE = 15
 LEARNING_RATE = 1e-4
 WEIGHT_DECAY = 1e-4
 WARMUP_EPOCHS = 10
-SEED = 42
+SEED = secrets.randbelow(2**31)
 FOREGROUND_CLASS = 1
 REBUILD_CACHE = False
 HORIZONTAL_FLIP_PROB = 0.50
@@ -211,7 +215,10 @@ class Native512MeanDiceValidator(SemanticSegmentationValidator):
         return stats
 
 
-class Native512MeanDiceTrainer(SemanticSegmentationTrainer):
+from lusbench.yolo_protocol import BenchmarkTrainingMixin
+
+
+class Native512MeanDiceTrainer(BenchmarkTrainingMixin, SemanticSegmentationTrainer):
     """Use native-512 validation mean Dice as Ultralytics fitness."""
 
     def get_validator(self):
@@ -269,7 +276,7 @@ def main() -> None:
         "model": "yolo26s_sem", "size": IMAGE_SIZE, "data_root": str(DATA_ROOT),
         "selection_metric": "native_512_val_mean_dice", "balance_train_images": False,
         "epochs": EPOCHS, "batch_size": BATCH_SIZE,
-        "effective_batch_size": BATCH_SIZE,
+        "nbs": 64,
         "optimizer": "AdamW", "learning_rate": LEARNING_RATE,
         "weight_decay": WEIGHT_DECAY, "warmup_epochs": WARMUP_EPOCHS,
         "patience": PATIENCE, "seed": SEED,
@@ -290,10 +297,10 @@ def main() -> None:
         save_period=-1, cache=False, amp=not SMOKE_CHECK, seed=SEED, deterministic=True,
         nbs=BATCH_SIZE if SMOKE_CHECK else 64,
         rect=False, multi_scale=0.0, cos_lr=True,
-        hsv_h=0.0, hsv_s=0.0, hsv_v=BRIGHTNESS_GAIN,
-        degrees=0.0, translate=TRANSLATE, scale=SCALE, shear=0.0, perspective=0.0,
+        hsv_h=0.0, hsv_s=0.0, hsv_v=0.0,
+        degrees=8.0, translate=0.03, scale=0.05, shear=0.0, perspective=0.0,
         flipud=0.0, fliplr=HORIZONTAL_FLIP_PROB,
-        mosaic=0.0, mixup=0.0, cutmix=0.0, plots=True, verbose=True,
+        close_mosaic=0, mosaic=0.0, mixup=0.0, cutmix=0.0, plots=True, verbose=True,
     )
     trainer = getattr(model, "trainer", None)
     train_dir = Path(trainer.save_dir) if trainer is not None and getattr(trainer, "save_dir", None) else run_dir / "ultralytics_train"

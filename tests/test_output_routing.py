@@ -19,8 +19,11 @@ class OutputRoutingTests(unittest.TestCase):
             root = Path(temp)
             script = root / 'fixture.py'
             script.write_text('''from pathlib import Path
+MODEL_SPECS = {'nnunet_2d': {}}
 OUTPUT_BASE = Path(__file__).parent / 'wrong_source_output'
 def main():
+    if RUN_MODE == 'formal':
+        assert MODEL_SPECS['nnunet_2d']['batch_size'] == (4 if RUN_SIZES == [512] else 16)
     assert OUTPUT_BASE == OUTPUT_ROOT
     assert len(RUN_SIZES) == 1
     result = OUTPUT_BASE / f'size{RUN_SIZES[0]}' / 'result.txt'

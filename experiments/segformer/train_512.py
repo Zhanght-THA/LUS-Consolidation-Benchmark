@@ -9,6 +9,7 @@ and checkpoint selection by native-512 validation mean per-image Dice.
 # This file does not balance images and never searches the test threshold.
 from __future__ import annotations
 
+import secrets
 import csv
 import gc
 import json
@@ -18,6 +19,10 @@ import random
 from contextlib import nullcontext
 from datetime import datetime
 from pathlib import Path
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from lusbench.geometry import augment_pair
 from typing import Dict, List, Sequence, Tuple
 
 # ----------------------------- CONFIG ---------------------------------
@@ -41,7 +46,7 @@ WEIGHT_DECAY = 1e-4
 WARMUP_EPOCHS = 10
 PATIENCE = 15
 MIN_DELTA = 1e-4
-SEED = 42
+SEED = secrets.randbelow(2**31)
 PREDICTION_THRESHOLD = 0.50
 HORIZONTAL_FLIP_PROB = 0.50
 AMP_ENABLED = True
@@ -160,10 +165,10 @@ class Native512Dataset(Dataset):
     def __getitem__(self, index: int):
         image_path, mask_path = self.pairs[index]
         image, mask = read_gray(image_path), read_mask(mask_path)
+        if self.augment:
+            image, mask = augment_pair(image, mask)
         image_t = torch.from_numpy(image).float()[None].repeat(3, 1, 1) / 255.0
         mask_t = torch.from_numpy(mask).float()[None]
-        if self.augment and random.random() < HORIZONTAL_FLIP_PROB:
-            image_t, mask_t = torch.flip(image_t, [2]), torch.flip(mask_t, [2])
         image_t = (image_t - self.mean) / self.std
         return image_t, mask_t, image_path.name
 
@@ -212,14 +217,14 @@ class ConsolidationLoss(nn.Module):
 
 
 def amp_context():
-    return torch.amp.autocast("cuda", enabled=True) if USE_AMP else nullcontext()
+    return torch.amp.autocast("cuda", dtype=torch.bfloat16, enabled=True) if USE_AMP else nullcontext()
 
 
 def make_scaler():
     try:
-        return torch.amp.GradScaler("cuda", enabled=USE_AMP)
+        return torch.amp.GradScaler("cuda", enabled=False)
     except TypeError:
-        return torch.cuda.amp.GradScaler(enabled=USE_AMP)
+        return torch.cuda.amp.GradScaler(enabled=False)
 
 
 @torch.inference_mode()
@@ -332,7 +337,7 @@ def main() -> None:
             scaler.scale(raw_loss / accumulation_divisor).backward()
             if step % GRAD_ACCUM_STEPS == 0 or step == len(train_loader):
                 scaler.unscale_(optimizer)
-                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 0.5)
                 scaler.step(optimizer)
                 scaler.update()
                 optimizer.zero_grad(set_to_none=True)

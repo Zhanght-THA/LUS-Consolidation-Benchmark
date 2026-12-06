@@ -51,8 +51,8 @@ def extra_training_args(args, route, folder):
                   '--workers', '0', '--no-amp', '--labels', '1', '--cache-root', str(folder / 'cache')]
     elif route.route == 's2denet':
         extras = ['--repo-root', str(source(args, 's2denet')), '--micro-batch', '2']
-    elif route.route == 'usfm224':
-        extras = ['--checkpoint', str(pth / 'Transformer/512/USFM/best_usfm_decoder.pth'),
+    elif route.route == 'usfm_encoder':
+        extras = ['--checkpoint', str(ROOT / 'pretrained/usfm/USFM_latest.pth'),
                   '--batch-size', '2', '--grad-accum', '1', '--workers', '0', '--skip-count-check']
     elif route.route in {'sam512', 'sam224'}:
         checkpoint = pth / 'SAM' / str(size) / name / 'best_model.pth'

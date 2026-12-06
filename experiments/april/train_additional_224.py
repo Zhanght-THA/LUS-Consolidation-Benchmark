@@ -31,6 +31,7 @@ Edit only the USER SETTINGS section before running.
 
 from __future__ import annotations
 
+import secrets
 import csv
 import gc
 import importlib.util
@@ -113,7 +114,7 @@ MODELS_TO_RUN = [
 NUM_CLASSES = 2  # 0 background, 1 consolidation
 IN_CHANNELS = 3  # grayscale is replicated to three channels
 PRETRAINED = False  # fair architecture comparison: train every model from scratch where supported
-SEED = 42
+SEED = secrets.randbelow(2**31)
 DETERMINISTIC = False
 USE_AMP = True
 NUM_WORKERS = 4
@@ -144,13 +145,13 @@ AUG_AFFINE_P = 0.35
 AUG_MAX_ROTATE_DEG = 8.0
 AUG_MAX_TRANSLATE_FRACTION = 0.03
 AUG_SCALE_RANGE = (0.95, 1.05)
-AUG_INTENSITY_P = 0.35
+AUG_INTENSITY_P = 0.0
 AUG_GAMMA_RANGE = (0.85, 1.20)
 AUG_BRIGHTNESS_RANGE = (0.90, 1.10)
 AUG_CONTRAST_RANGE = (0.90, 1.10)
-AUG_NOISE_P = 0.15
+AUG_NOISE_P = 0.0
 AUG_NOISE_STD = 0.02
-AUG_BLUR_P = 0.10
+AUG_BLUR_P = 0.0
 
 # Validation/checkpoint policy.
 FIXED_VALIDATION_THRESHOLD = 0.50

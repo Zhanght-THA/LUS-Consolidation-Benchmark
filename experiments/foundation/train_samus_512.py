@@ -23,6 +23,7 @@ are trainable. Prompt and mask decoders remain frozen.
 
 from __future__ import annotations
 
+import secrets
 import argparse
 import csv
 import inspect
@@ -131,7 +132,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--bce-weight", type=float, default=1.0)
     parser.add_argument("--dice-weight", type=float, default=1.0)
     parser.add_argument("--no-augment", action="store_true")
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
     parser.add_argument("--deterministic", action="store_true")
 
     # Smoke-test limits. Zero means the complete retained split.
@@ -296,6 +297,8 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
             image = TF.hflip(image)
             mask = TF.hflip(mask)
 
+        if random.random() >= 0.35:
+            return image, mask
         angle = random.uniform(-8.0, 8.0)
         max_dx = round(0.03 * image.shape[-1])
         max_dy = round(0.03 * image.shape[-2])
@@ -322,8 +325,6 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
             interpolation=InterpolationMode.NEAREST,
             fill=0.0,
         )
-        if random.random() < 0.3:
-            image = TF.adjust_contrast(image, random.uniform(0.85, 1.15))
         return image.clamp_(0.0, 1.0), (mask > 0.5).float()
 
     def __getitem__(self, index: int) -> dict[str, Any]:
@@ -346,8 +347,7 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
             interpolation=InterpolationMode.BILINEAR,
             antialias=True,
         )
-        # Official SAMUS uses torchvision.to_tensor on grayscale ultrasound.
-        # Its image encoder repeats one channel to RGB internally.
+        image = TF.normalize(image.repeat(3, 1, 1), [0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
         return {"image": image, "mask": mask, "name": image_path.name}
 
 
@@ -973,7 +973,7 @@ def main() -> None:
             model, val_loader, device, amp, args.threshold, "val", False
         )
 
-        improved = val_dice > best_val_dice
+        improved = val_dice > best_val_dice + 1e-4
         if improved:
             best_val_dice = val_dice
             patience_counter = 0

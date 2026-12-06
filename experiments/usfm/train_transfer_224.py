@@ -1,25 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Fine-tune the legacy USFM joint model for binary consolidation at Size_224.
-
-This script deliberately reuses the model/checkpoint/evaluation implementation
-from ``evaluate_zeroshot.py``. Keep both files in this directory and run them
-with the original USFM environment.
-
-Transfer protocol
------------------
-* Source checkpoint: old 3-class joint model (0 background, 1 B-line,
-  2 consolidation), normally usfm_weights/best_usfm_decoder.pth.
-* Target model: 2 classes (0 background/non-consolidation, 1 consolidation).
-* The target head is initialized from source rows [0, 2], so the pretrained
-  consolidation head is retained and the obsolete B-line output is removed.
-* Default training mode is decoder-only; the whole HVIT encoder stays frozen.
-* Model selection uses validation macro Dice at the fixed binary threshold 0.5.
-* The test split is evaluated once, after reloading best.pth.
-"""
+"""Train a binary UPerHead on a pretrained USFM encoder for either native image track."""
 
 from __future__ import annotations
 
+import secrets
 import argparse
 import csv
 import importlib
@@ -29,6 +14,9 @@ import platform
 import random
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from lusbench.geometry import augment_pair
 from typing import Any, Dict, List, Mapping, Sequence, Tuple
 
 import cv2
@@ -60,7 +48,7 @@ def import_evaluation_module():
 
 ev = import_evaluation_module()
 
-DEFAULT_CHECKPOINT = Path("./pretrained/usfm/best_usfm_decoder.pth")
+DEFAULT_CHECKPOINT = Path("./pretrained/usfm/USFM_latest.pth")
 DEFAULT_DATA_ROOT = Path(
     "./data/Size_224"
 )
@@ -70,13 +58,14 @@ EXPECTED_COUNTS = {"train": 26017, "val": 2796, "test": 3557}
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--size", type=int, choices=(224, 512), default=224)
     parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
     parser.add_argument("--data-root", type=Path, default=DEFAULT_DATA_ROOT)
     parser.add_argument("--output-root", type=Path, default=DEFAULT_OUTPUT_ROOT)
     parser.add_argument("--epochs", type=int, default=600)
     parser.add_argument("--patience", type=int, default=15)
     parser.add_argument("--warmup-epochs", type=int, default=10)
-    parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--batch-size", type=int, default=None)
     parser.add_argument("--grad-accum", type=int, default=1)
     parser.add_argument("--decoder-lr", type=float, default=1e-4)
     parser.add_argument("--encoder-lr", type=float, default=1e-5)
@@ -95,15 +84,18 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--threshold", type=float, default=0.5)
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=secrets.randbelow(2**31))
     parser.add_argument("--amp", action=argparse.BooleanOptionalAction, default=True)
-    parser.add_argument("--amp-dtype", choices=("bfloat16", "float16"), default="bfloat16")
+    parser.add_argument("--amp-dtype", choices=("auto", "bfloat16", "float16"), default="auto")
     parser.add_argument("--horizontal-flip", type=float, default=0.5)
     parser.add_argument("--visual-cases", type=int, default=5)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--skip-count-check", action="store_true")
     parser.add_argument("--allow-nonbinary-mask-values", action="store_true")
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.batch_size is None:
+        args.batch_size = 4 if args.size == 512 else 16
+    return args
 
 
 def validate_args(args: argparse.Namespace) -> None:
@@ -153,6 +145,7 @@ class TrainDataset(ev.BenchmarkDataset):
         horizontal_flip: float = 0.0,
     ) -> None:
         super().__init__(root, split, allow_nonbinary_masks)
+        self.split = split
         self.horizontal_flip = float(horizontal_flip)
 
     def __getitem__(self, index: int) -> Dict[str, Any]:
@@ -163,12 +156,10 @@ class TrainDataset(ev.BenchmarkDataset):
             raise ValueError(
                 f"Image/mask mismatch for {image_path.name}: {rgb.shape[:2]} vs {mask.shape}"
             )
-        if random.random() < self.horizontal_flip:
-            rgb = np.ascontiguousarray(rgb[:, ::-1])
-            mask = np.ascontiguousarray(mask[:, ::-1])
+        if self.split == "train":
+            rgb, mask = augment_pair(rgb, mask, self.horizontal_flip)
         if rgb.shape[:2] != (224, 224):
             rgb = cv2.resize(rgb, (224, 224), interpolation=cv2.INTER_LINEAR)
-            mask = cv2.resize(mask, (224, 224), interpolation=cv2.INTER_NEAREST)
         image = rgb.astype(np.float32) / 255.0
         image = (image - ev.IMAGENET_MEAN[None, None, :]) / ev.IMAGENET_STD[None, None, :]
         image = np.transpose(image, (2, 0, 1)).astype(np.float32)
@@ -180,69 +171,22 @@ class TrainDataset(ev.BenchmarkDataset):
         }
 
 
-def transfer_joint_checkpoint_to_binary(
-    checkpoint_path: Path,
-) -> Tuple[nn.Module, Dict[str, Any]]:
-    """Strictly load the legacy joint model, then map head rows 0/2 to 0/1."""
+def initialize_from_encoder(checkpoint_path: Path) -> Tuple[nn.Module, Dict[str, Any]]:
     checkpoint = ev.torch_load_cpu(checkpoint_path)
-    raw_state, state_container = ev.extract_state_dict(checkpoint)
-    normalized = ev.strip_uniform_prefixes(raw_state)
-    source_classes, source_output_key = ev.infer_output_classes(normalized)
-    if source_classes != 3:
-        raise RuntimeError(
-            f"Expected the old 3-class [background,B-line,consolidation] checkpoint, "
-            f"but found {source_classes} output classes in {source_output_key}."
-        )
-
-    source_model = ev.USFMModel(num_classes=3)
-    key_transform, _, loaded_output_key = ev.load_checkpoint_strict(
-        source_model, raw_state, checkpoint_path
-    )
-    target_model = ev.USFMModel(num_classes=2)
-    source_state = source_model.state_dict()
-    target_state = target_model.state_dict()
-    adapted: List[str] = []
-    copied = 0
-
-    for key, target_value in target_state.items():
-        if key not in source_state:
-            raise RuntimeError(f"Target key missing from source model: {key}")
-        source_value = source_state[key]
-        if source_value.shape == target_value.shape:
-            target_state[key] = source_value.detach().clone()
-            copied += 1
-            continue
-        if key.endswith("decode_head.conv_seg.weight"):
-            if source_value.ndim != 4 or source_value.shape[0] != 3 or target_value.shape[0] != 2:
-                raise RuntimeError(f"Unexpected output weight shapes: {source_value.shape} -> {target_value.shape}")
-            target_state[key] = source_value[[0, 2]].detach().clone()
-            adapted.append(key + ": rows [0,2] -> [0,1]")
-            continue
-        if key.endswith("decode_head.conv_seg.bias"):
-            if source_value.ndim != 1 or source_value.shape[0] != 3 or target_value.shape[0] != 2:
-                raise RuntimeError(f"Unexpected output bias shapes: {source_value.shape} -> {target_value.shape}")
-            target_state[key] = source_value[[0, 2]].detach().clone()
-            adapted.append(key + ": rows [0,2] -> [0,1]")
-            continue
-        raise RuntimeError(
-            f"Unexpected non-head shape mismatch for {key}: "
-            f"{tuple(source_value.shape)} -> {tuple(target_value.shape)}"
-        )
-
-    target_model.load_state_dict(target_state, strict=True)
-    del source_model
-    metadata = {
-        "checkpoint_state_container": state_container,
-        "checkpoint_key_transform": key_transform,
-        "source_output_key": loaded_output_key or source_output_key,
-        "source_classes": 3,
-        "target_classes": 2,
-        "copied_tensor_count": copied,
-        "adapted_tensors": adapted,
-        "source_class_mapping": {"0": "background", "1": "B-line", "2": "consolidation"},
-        "target_class_mapping": {"0": "background/non-consolidation", "1": "consolidation"},
-    }
-    return target_model, metadata
+    raw_state, container = ev.extract_state_dict(checkpoint)
+    model = ev.USFMModel(num_classes=2)
+    encoder = model.mmseg_model.backbone
+    target = encoder.state_dict()
+    source = ev.strip_uniform_prefixes(raw_state)
+    compatible = {key: value for key, value in source.items()
+                  if key in target and value.shape == target[key].shape}
+    if "patch_embed.proj.weight" not in compatible or not any(
+        name.startswith("blocks.11.") for name in compatible
+    ):
+        raise ValueError("Expected USFM_latest.pth encoder weights spanning all transformer stages")
+    missing, _ = encoder.load_state_dict(compatible, strict=False)
+    return model, {"checkpoint_container": container, "copied_tensors": len(compatible),
+                   "default_initialized_encoder_keys": list(missing)}
 
 
 def configure_trainable(model: nn.Module, train_mode: str) -> Dict[str, Any]:
@@ -522,14 +466,14 @@ def read_history(path: Path) -> List[Dict[str, Any]]:
         return list(csv.DictReader(handle))
 
 
-def check_counts(datasets: Mapping[str, Any], skip: bool) -> None:
+def check_counts(datasets: Mapping[str, Any], skip: bool, size: int) -> None:
     for split, dataset in datasets.items():
         actual = len(dataset)
-        expected = EXPECTED_COUNTS[split]
-        print(f"[Size_224][{split}] paired={actual}, expected={expected}")
+        expected = (EXPECTED_COUNTS if size == 224 else {"train": 16131, "val": 2111, "test": 1539})[split]
+        print(f"[Size_{size}][{split}] paired={actual}, expected={expected}")
         if actual != expected and not skip:
             raise RuntimeError(
-                f"Expected {expected} samples for Size_224/{split}, got {actual}. "
+                f"Expected {expected} samples for Size_{size}/{split}, got {actual}. "
                 "Use the correct patient-wise benchmark split or pass --skip-count-check intentionally."
             )
 
@@ -565,14 +509,14 @@ def make_final_record(
 ) -> Dict[str, Any]:
     return {
         "model": "USFM_HVIT_UPerHead_binary_finetune",
-        "size": 224,
+        "size": args.size,
         "split": "test",
         "checkpoint": str(best_path),
         "source_checkpoint": str(args.checkpoint.expanduser().resolve()),
         "train_mode": args.train_mode,
         "best_val_dice": best_val_dice,
         "input_size": 224,
-        "native_eval_size": 224,
+        "native_eval_size": args.size,
         "decode_mode": "threshold",
         "consolidation_channel": 1,
         "threshold": args.threshold,
@@ -617,10 +561,12 @@ def main() -> None:
     last_path = output_root / "last.pth"
     history_path = output_root / "training_history.csv"
 
-    model, transfer_metadata = transfer_joint_checkpoint_to_binary(checkpoint_path)
+    model, transfer_metadata = initialize_from_encoder(checkpoint_path)
     trainable_metadata = configure_trainable(model, args.train_mode)
     device = torch.device(args.device if torch.cuda.is_available() else "cpu")
     amp_enabled = bool(args.amp and device.type == "cuda")
+    if args.amp_dtype == "auto":
+        args.amp_dtype = "bfloat16" if amp_enabled and torch.cuda.is_bf16_supported() else "float16"
     amp_dtype = torch.bfloat16 if args.amp_dtype == "bfloat16" else torch.float16
     scaler = make_grad_scaler(amp_enabled and amp_dtype == torch.float16)
     model.to(device)
@@ -634,7 +580,7 @@ def main() -> None:
         "val": TrainDataset(data_root, "val", args.allow_nonbinary_mask_values, 0.0),
         "test": TrainDataset(data_root, "test", args.allow_nonbinary_mask_values, 0.0),
     }
-    check_counts(datasets, args.skip_count_check)
+    check_counts(datasets, args.skip_count_check, args.size)
     loaders = {
         "train": make_loader(datasets["train"], args.batch_size, True, args.workers, device, args.seed),
         "val": make_loader(datasets["val"], args.batch_size, False, args.workers, device, args.seed + 1),
@@ -659,7 +605,7 @@ def main() -> None:
 
     settings = {
         "model": "USFM HVITBackbone4Seg + UPerHead",
-        "task": "binary consolidation segmentation, Size_224",
+        "task": f"binary consolidation segmentation, Size_{args.size}",
         "source_checkpoint": str(checkpoint_path),
         "data_root": str(data_root),
         "output_root": str(output_root),
@@ -667,13 +613,12 @@ def main() -> None:
         "trainable": trainable_metadata,
         "input_size": [224, 224],
         "normalization": "ImageNet; identical to zero-shot evaluation",
-        "source_classes": "0 background, 1 B-line, 2 consolidation",
         "target_classes": "0 background/non-consolidation, 1 consolidation",
-        "head_initialization": "source output rows [0,2] copied to target rows [0,1]",
+        "head_initialization": "default initialization of binary UPerHead",
         "model_selection": "validation per-image macro Dice, foreground probability >= 0.5",
         "test_policy": "test evaluated once after early stopping and best reload",
         "sampling": "complete dataset; shuffle train only; no balanced sampler; drop_last=False",
-        "augmentation": f"synchronized horizontal flip p={args.horizontal_flip}; train only",
+        "augmentation": f"horizontal flip p={args.horizontal_flip}; affine p=0.35, rotation ±8°, translation ±3%, scale 0.95–1.05",
         "loss": f"{args.ce_weight} CrossEntropy + {args.dice_weight} SoftDice; foreground CE weight={args.foreground_weight}",
         "optimizer": "AdamW",
         "schedule": "linear warmup then cosine decay",
@@ -707,7 +652,7 @@ def main() -> None:
           f"/{trainable_metadata['total_parameter_count']:,}")
     print(f"epochs={args.epochs}, warmup={args.warmup_epochs}, patience={args.patience}, "
           f"batch={args.batch_size}, grad_accum={args.grad_accum}")
-    print("target=2 classes; source head rows [background, consolidation] retained")
+    print("target=2 classes; newly initialized binary UPerHead")
     print("=" * 96)
 
     for epoch in range(start_epoch, args.epochs):
@@ -721,7 +666,7 @@ def main() -> None:
             args.threshold, f"val {epoch + 1}/{args.epochs}",
         )
         current_lr = max(float(group["lr"]) for group in optimizer.param_groups)
-        improved = val_stats["dice_mean"] > best_val_dice + 1e-8
+        improved = val_stats["dice_mean"] > best_val_dice + 1e-4
         if improved:
             best_val_dice = val_stats["dice_mean"]
             bad_epochs = 0
@@ -771,7 +716,7 @@ def main() -> None:
 
     test_rows = ev.evaluate(
         model, loaders["test"], device, amp_enabled, amp_dtype,
-        "threshold", 1, args.threshold, "USFM fine-tuned Size_224 test",
+        "threshold", 1, args.threshold, f"USFM fine-tuned Size_{args.size} test",
     )
     test_summary = ev.summarize(test_rows)
     ev.write_cases(output_root / "test_cases.csv", test_rows)
@@ -788,13 +733,13 @@ def main() -> None:
     visual_n = min(args.visual_cases, len(ranked))
     ev.save_ranked_visuals(
         output_root / f"test_bottom{visual_n}_dice.png",
-        f"USFM fine-tuned Size_224: Bottom-{visual_n}",
+        f"USFM fine-tuned Size_{args.size}: Bottom-{visual_n}",
         ranked[:visual_n], model, datasets["test"], index_by_name, device,
         amp_enabled, amp_dtype, "threshold", 1, args.threshold,
     )
     ev.save_ranked_visuals(
         output_root / f"test_top{visual_n}_dice.png",
-        f"USFM fine-tuned Size_224: Top-{visual_n}",
+        f"USFM fine-tuned Size_{args.size}: Top-{visual_n}",
         list(reversed(ranked[-visual_n:])), model, datasets["test"], index_by_name,
         device, amp_enabled, amp_dtype, "threshold", 1, args.threshold,
     )

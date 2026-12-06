@@ -41,6 +41,8 @@ Dataset is available at https://doi.org/10.5281/zenodo.24386012 soon once the pa
 
 ## Training
 
+[MODEL_COVERAGE.csv](MODEL_COVERAGE.csv) lists initialization, trainable parameters, batch sizes, precision, preprocessing and training settings for both tracks.
+
 Activate the model's environment and run the commands from the repository root. Use `python tools/train.py --list` to find model identifiers and supported image sizes.
 
 To train SegFormer-B2 on the 512 track, set `--data-root` to the dataset directory and `--base-model` to your local SegFormer-B2 initialization directory.
