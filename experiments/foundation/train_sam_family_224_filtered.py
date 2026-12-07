@@ -41,7 +41,7 @@ MODEL_DEFAULTS: dict[str, dict[str, Any]] = {
     },
     "samus": {
         "base_script": "train_samus_512.py",
-        "batch_size": 16,
+        "batch_size": 4,
         "grad_accum": 1,
         "train_scope": "native",
         "native_input": 256,
