@@ -340,7 +340,7 @@ class ConsolidationDataset(Dataset[dict[str, Any]]):
             interpolation=InterpolationMode.BILINEAR,
             antialias=True,
         )
-        image = TF.normalize(image.repeat(3, 1, 1), [0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
+        # The SAMUS image encoder repeats the grayscale channel internally.
         return {"image": image, "mask": mask, "name": image_path.name}
 
 
