@@ -2,7 +2,7 @@
 import csv
 from pathlib import Path
 
-COVERAGE = Path(__file__).resolve().parents[1] / "Model_Configuration.csv"
+COVERAGE = Path(__file__).resolve().parents[1] / "configs" / "Model_Configuration.csv"
 
 
 def read_models():

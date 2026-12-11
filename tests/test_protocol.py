@@ -17,7 +17,7 @@ class ProtocolTests(unittest.TestCase):
     )
 
     def test_formal_schedule(self):
-        with (ROOT / "Model_Configuration.csv").open(encoding="utf-8-sig", newline="") as stream:
+        with (ROOT / "configs" / "Model_Configuration.csv").open(encoding="utf-8-sig", newline="") as stream:
             rows = list(csv.DictReader(stream))
         self.assertEqual(len(rows), 36)
         for row in rows:

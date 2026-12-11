@@ -68,8 +68,6 @@ def check_files(errors: list[str]) -> None:
         # remain redistributable on its own.
         if all(path.name == "LICENSE" for path in paths):
             continue
-        if set(paths) == {Path("Model_Configuration.csv"), Path("Supplement/Model_Configuration.csv")}:
-            continue
         errors.append("duplicate file bytes: " + ", ".join(map(str, paths)))
 
 
